@@ -210,6 +210,15 @@ input.bad{border-color:#d44!important}
 .rec .rt{min-width:0}.rec .rt b{font-size:13px}.rec .rt p{margin:2px 0;font-size:12px;color:var(--ink2);line-height:1.3}
 .rec .rp{font-size:11.5px;color:var(--muted)}
 .badge{background:var(--accent);color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px;font-weight:600}
+
+.shrow{margin-bottom:12px}
+.shrow label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.shrow input[type=range]{width:100%;padding:0;border:0;height:20px;background:transparent;-webkit-appearance:none;appearance:none}
+.shrow input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--p,50%),#e4e4e4 var(--p,50%))}
+.shrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--accent);margin-top:-6px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.shrow input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:#e4e4e4}
+.shrow input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:var(--accent)}
+.shrow input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
 /* modal */
 #modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 #modal .hd h2{margin:0;font-size:18px;font-family:Georgia,serif;flex:1}
@@ -316,7 +325,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       <div class="sp"></div>
       <div class="popwrap">
         <button class="btn sm" id="bgBtn" data-i="palette" aria-haspopup="true" aria-expanded="false">Backdrop</button>
-        <div id="bgpop" role="menu" hidden><div id="bgrow"></div><div id="bgname"></div></div>
+        <div id="bgpop" role="menu" hidden><div class="shrow"><label for="shSlider">Shadow <b id="shVal"></b></label><input type="range" id="shSlider" min="0" max="100" step="5"></div><div id="bgrow"></div><div id="bgname"></div></div>
       </div>
       <button class="btn sm" id="ideasBtn" data-i="bulb" aria-expanded="true">Ideas</button>
       <button class="btn sm" id="bArrange" data-i="wand" data-tip="Re-arrange automatically">Arrange</button>
@@ -2355,11 +2364,11 @@ function toast(m, actLabel, actFn){
 /* ================= STATE & HISTORY (undo / redo / edit stamps) ================= */
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 let items = [], sel = null, uidN = 1, roleFilter = "all", query = "";
-let hist = [], hIdx = 0, askReply = null, bg = "slate";
+let hist = [], hIdx = 0, askReply = null, bg = "shadow", shadow = 55;
 const imgCache = {}, INFO = {};
 let imgFailed = 0;
 
-const snapshot = () => JSON.stringify({items,uidN,bg});
+const snapshot = () => JSON.stringify({items,uidN,bg,sh:shadow});
 function commit(label){
   fitWrap();
   hist = hist.slice(0,hIdx+1); hist.push({label,data:snapshot(),t:Date.now()}); if(hist.length>200) hist.shift();
@@ -2367,7 +2376,7 @@ function commit(label){
 }
 function restore(i){
   if(i<0||i>=hist.length) return;
-  const s=JSON.parse(hist[i].data); items=s.items; if(s.bg&&BGS[s.bg]) bg=s.bg; uidN=Math.max(uidN,s.uidN); hIdx=i; sel=null; refresh();
+  const s=JSON.parse(hist[i].data); items=s.items; if(s.bg&&BGS[s.bg]) bg=s.bg; if(s.sh!=null) shadow=s.sh; uidN=Math.max(uidN,s.uidN); hIdx=i; sel=null; refresh();
 }
 const undo=()=>{ if(hIdx>0){ const l=hist[hIdx].label; restore(hIdx-1); toast("Undid: "+l,"Redo",redo);} };
 const redo=()=>{ if(hIdx<hist.length-1){ restore(hIdx+1); toast("Redid: "+hist[hIdx].label); } };
@@ -2450,7 +2459,9 @@ function render(g, size, tier, overlay, list=items, bgName=bg){
     const im = getImg(it.sku,tier); if(!im._ok) continue;
     const s = itemSize(it)*k;
     g.save(); g.translate(it.x*k,it.y*k); g.rotate(it.rot); if(it.flip) g.scale(-1,1);
-    g.shadowColor=BGS[bgName].dark?"rgba(0,0,0,.55)":"rgba(40,25,10,.30)"; g.shadowBlur=16*k; g.shadowOffsetX=3*k; g.shadowOffsetY=8*k;
+    { const u=shadow/100, rk=RANK[BYSKU[it.sku].layer_role], lift=[.5,.6,.8,.8,1,1.2][rk]||1, dk=BGS[bgName].dark;
+      g.shadowColor=u<=0?"rgba(0,0,0,0)":(dk?"rgba(0,0,0,":"rgba(45,28,12,")+Math.min(.85,(dk?.25:.14)+u*(dk?.55:.5))+")";
+      g.shadowBlur=(5+34*u)*lift*k; g.shadowOffsetX=(1+5*u)*lift*k; g.shadowOffsetY=(2+15*u)*lift*k; }
     g.drawImage(im,-s/2,-s/2,s,s);
     g.restore();
   }
@@ -2481,12 +2492,13 @@ function fitWrap(list=items){
   w.x=500; w.y=500;
   if(!others.length){ w.scale=.8; return; }
   let ext=0; for(const i of others) ext=Math.max(ext,Math.hypot(i.x-500,i.y-500)+itemSize(i)*FILL*0.3);
-  const target=ext*2*1.16, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
+  const target=ext*2*1.32, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
   w.scale=Math.max(.45,Math.min(2.2,target/diam));
 }
 
 /* ================= BACKDROPS (procedural, no image files) ================= */
 const BGS={
+ shadow:{name:"Soft shadow",draw:(g,s)=>{rad(g,s,"#f3f0eb","#cbc5bc");grain(g,s,.03);}},
  slate:{name:"Studio slate",dark:1,draw:(g,s)=>rad(g,s,"#3b4046","#121416")},
  midnight:{name:"Midnight",dark:1,draw:(g,s)=>rad(g,s,"#243558","#080d1c")},
  sage:{name:"Sage",draw:(g,s)=>{rad(g,s,"#a9bfa4","#5f7c5d");grain(g,s,.05);}},
@@ -2512,6 +2524,7 @@ function bgCanvas(name,size){
   const v=g.createRadialGradient(size/2,size/2,size*.35,size/2,size/2,size*.75); v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,.22)"); g.fillStyle=v; g.fillRect(0,0,size,size);
   return bgCache[key]=c;
 }
+function setShadow(v,final){ shadow=Math.max(0,Math.min(100,v)); if(final) commit("Shadow "+shadow+"%"); else { draw(); renderThumbs(); } }
 function setBg(n){ if(!BGS[n]||n===bg) return; bg=n; commit("Backdrop: "+BGS[n].name); }
 function renderBg(){
   const box=$("#bgrow"); if(!box.children.length){
@@ -2826,7 +2839,7 @@ let uiT=0; function scheduleUI(){ clearTimeout(uiT); uiT=setTimeout(()=>{ render
 function saveDraft(){ try{ localStorage.setItem("fibofleurs_draft",snapshot()); const s=$("#saved"); s.textContent="✓ Saved"; s.classList.add("on"); clearTimeout(saveDraft.t); saveDraft.t=setTimeout(()=>s.classList.remove("on"),1600); }catch(e){} }
 function refresh(redraw=true){
   $("#empty").style.display=items.length?"none":"flex"; document.body.classList.toggle("hasitems",items.length>0);
-  renderStems(); renderAI(); renderHistory(); renderBar(); renderBg(); renderThumbs(); updateUsed(); saveDraft(); placeTool(); if(redraw) draw(); else draw();
+  renderStems(); renderAI(); renderHistory(); renderBar(); renderBg(); renderThumbs(); updateUsed(); saveDraft(); placeTool(); if(window.syncShadow) syncShadow(); if(redraw) draw(); else draw();
 }
 
 /* ================= EXPORT ================= */
@@ -3073,6 +3086,12 @@ function validate(only){
   if(first) first.focus(); return !first;
 }
 const _cm=closeModal; closeModal=function(){ _cm(); if(lastFocus&&lastFocus.focus){ try{lastFocus.focus();}catch(e){} } lastFocus=null; };
+
+/* shadow (umbra) slider */
+(function(){ const sl=$("#shSlider"), val=$("#shVal"); const sync=()=>{ sl.value=shadow; val.textContent=shadow===0?"off":shadow+"%"; sl.style.setProperty("--p",shadow+"%"); };
+  sl.addEventListener("input",()=>{ setShadow(+sl.value,false); val.textContent=sl.value==0?"off":sl.value+"%"; sl.style.setProperty("--p",sl.value+"%"); });
+  sl.addEventListener("change",()=>{ setShadow(+sl.value,true); });
+  window.syncShadow=sync; sync(); })();
 /* ================= FIBO · INTENT ENGINE (gifts, occasions, recipients, budget) ================= */
 const R=(name,tags,cols,why,w,f,s,g,l)=>({name,tags,cols,why,w,f,s,g,l});
 const K="wrap-natural-kraft",V="wrap-ivory-linen",S="wrap-charcoal-slate";
@@ -3240,7 +3259,7 @@ $("#ordersBtn").onclick=()=>{
   const lock=qp.get('shop');
   if(lock){ const f=SHOPS.filter(s=>s.id===lock); if(f.length){ SHOPS=f; document.body.classList.add('locked'); } } INV.forEach(i=>{BYSKU[i.sku]=i; BYID[i.id]=i;});
   let restored=false;
-  try{ const d=JSON.parse(localStorage.getItem("fibofleurs_draft")||"null"); if(d&&d.items&&d.items.length&&d.items.every(i=>BYSKU[i.sku])){ items=d.items.filter(i=>BYSKU[i.sku].active); uidN=d.uidN||100; if(d.bg&&BGS[d.bg]) bg=d.bg; restored=items.length>0; } }catch(e){}
+  try{ const d=JSON.parse(localStorage.getItem("fibofleurs_draft")||"null"); if(d&&d.items&&d.items.length&&d.items.every(i=>BYSKU[i.sku])){ items=d.items.filter(i=>BYSKU[i.sku].active); uidN=d.uidN||100; if(d.bg&&BGS[d.bg]) bg=d.bg; if(d.sh!=null) shadow=d.sh; restored=items.length>0; } }catch(e){}
   const shared=loadShared(); if(shared) restored=true;
   if(restored) fitWrap();
   hist=[{label:shared?"Opened shared bouquet":restored?"Restored last session":"Blank table",data:snapshot(),t:Date.now()}]; hIdx=0;
