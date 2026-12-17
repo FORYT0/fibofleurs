@@ -2372,7 +2372,7 @@ const CANVAS_MM = 320;
 const PX_PER_MM = 1000 / CANVAS_MM;
 const FILL = 0.88;
 const RANK = {vessel:0, wrap:1, foliage:2, filler:3, secondary:4, focal:5};
-const ROLE_SCALE = {focal:1, secondary:.92, foliage:.86, filler:.78, wrap:.8, vessel:.8};
+const ROLE_SCALE = {focal:1, secondary:.92, foliage:.86, filler:.78, wrap:.4, vessel:.4};
 const ROLE_LABEL = {all:"All", focal:"Focal blooms", secondary:"Accents", filler:"Filler", foliage:"Greenery", base:"Wraps"};
 const PRESETS = {
   "Blush romance": {seed:11, wrap:"wrap-ivory-linen", foliage:["eucalyptus-silver-dollar","eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["rosa-blush-garden","rosa-blush-garden","paeonia-soft-white","rosa-warm-cream","dahlia-ivory"], secondary:["ranunculus-soft-pink","ranunculus-soft-pink","ranunculus-vanilla","eustoma-pale-peach","ranunculus-peach-pink"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
@@ -2538,10 +2538,10 @@ function fitWrap(list=items){
   const w=list.find(i=>BYSKU[i.sku].layer_role==="wrap"); if(!w||w.manual) return;
   const others=list.filter(i=>!["wrap","vessel"].includes(BYSKU[i.sku].layer_role));
   w.x=500; w.y=500;
-  if(!others.length){ w.scale=.8; return; }
+  if(!others.length){ w.scale=.4; return; }
   let ext=0; for(const i of others) ext=Math.max(ext,Math.hypot(i.x-500,i.y-500)+itemSize(i)*FILL*0.3);
-  const target=ext*2*1.32, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
-  w.scale=Math.max(.45,Math.min(2.2,target/diam));
+  const target=ext*2*0.93, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
+  w.scale=Math.max(.2,Math.min(1.2,target/diam));
 }
 
 /* ================= BACKDROPS (procedural, no image files) ================= */
