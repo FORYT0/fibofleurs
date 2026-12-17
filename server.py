@@ -13,7 +13,7 @@ DB_PATH = os.path.join(DATA, "fibofleurs.db")
 PORT = int(os.environ.get("PORT", "8000"))
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
-PUBLIC_FILES = {"fibofleurs-studio.html","fibofleurs-embed.js","inventory.json","shops.json","admin.html","portal.html"}
+PUBLIC_FILES = {"favicon.ico","favicon-32.png","apple-touch-icon.png","icon-192.png","icon-512.png","fibofleurs-studio.html","fibofleurs-embed.js","inventory.json","shops.json","admin.html","portal.html"}
 lock = threading.Lock()
 
 def db():
