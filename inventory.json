@@ -405,7 +405,8 @@
         "hd": "botanical-assets/hd/gypsophila-sprig-aerial.webp",
         "4k": "botanical-assets/4k/gypsophila-sprig-aerial.png"
       },
-      "active": true
+      "active": true,
+      "dir": 0.17
     },
     {
       "sku": "FF-ASP-001",
@@ -419,7 +420,8 @@
         "hd": "botanical-assets/hd/asparagus-plumosa-aerial.webp",
         "4k": "botanical-assets/4k/asparagus-plumosa-aerial.png"
       },
-      "active": true
+      "active": true,
+      "dir": 0.35
     },
     {
       "sku": "FF-EUC-001",
@@ -447,7 +449,8 @@
         "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
         "4k": "botanical-assets/4k/eucalyptus-seeded.png"
       },
-      "active": true
+      "active": true,
+      "dir": 0.66
     },
     {
       "sku": "FF-OLE-001",
@@ -657,7 +660,8 @@
         "hd": "botanical-assets/hd/eucalyptus-sprig.webp",
         "4k": "botanical-assets/4k/eucalyptus-sprig.png"
       },
-      "active": true
+      "active": true,
+      "dir": -0.61
     },
     {
       "sku": "FF-HYD-002",

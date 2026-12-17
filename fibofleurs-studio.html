@@ -825,7 +825,8 @@ table.orders td.r,table.orders th.r{text-align:right}
         "hd": "botanical-assets/hd/gypsophila-sprig-aerial.webp",
         "4k": "botanical-assets/4k/gypsophila-sprig-aerial.png"
       },
-      "active": true
+      "active": true,
+      "dir": 0.17
     },
     {
       "sku": "FF-ASP-001",
@@ -839,7 +840,8 @@ table.orders td.r,table.orders th.r{text-align:right}
         "hd": "botanical-assets/hd/asparagus-plumosa-aerial.webp",
         "4k": "botanical-assets/4k/asparagus-plumosa-aerial.png"
       },
-      "active": true
+      "active": true,
+      "dir": 0.35
     },
     {
       "sku": "FF-EUC-001",
@@ -867,7 +869,8 @@ table.orders td.r,table.orders th.r{text-align:right}
         "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
         "4k": "botanical-assets/4k/eucalyptus-seeded.png"
       },
-      "active": true
+      "active": true,
+      "dir": 0.66
     },
     {
       "sku": "FF-OLE-001",
@@ -1077,7 +1080,8 @@ table.orders td.r,table.orders th.r{text-align:right}
         "hd": "botanical-assets/hd/eucalyptus-sprig.webp",
         "4k": "botanical-assets/4k/eucalyptus-sprig.png"
       },
-      "active": true
+      "active": true,
+      "dir": -0.61
     },
     {
       "sku": "FF-HYD-002",
@@ -2508,6 +2512,10 @@ function drawRings(g,pass){
   }
   g.restore();
 }
+/* sprigs and ferns always aim along the line to the bouquet centre (base inward, tip outward) */
+const isSprig = it => ["foliage","filler"].includes(BYSKU[it.sku].layer_role);
+function radialRot(it,jit=0){ const d=BYSKU[it.sku].dir||0, a=Math.atan2(it.y-500,it.x-500); it.rot=a+Math.PI/2-(it.flip?-d:d)+jit; }
+
 /* ================= RENDER ================= */
 function render(g, size, tier, overlay, list=items, bgName=bg, zoom=1){
   const k = size/1000, ex = overlay?EX:0, W = size+2*ex*k;
@@ -2636,15 +2644,16 @@ cv.addEventListener("pointerdown",e=>{
 cv.addEventListener("pointermove",e=>{
   if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&touches.size>=2){ const [a,b]=[...touches.values()]; const it=pinch.it; pinch.moved=true; it.manual=true;
-    it.scale=Math.max(.25,Math.min(4,pinch.s0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0)); it.rot=pinch.r0+(Math.atan2(b.y-a.y,b.x-a.x)-pinch.a0); draw(); return; }
+    it.scale=Math.max(.25,Math.min(4,pinch.s0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0)); it.rot=pinch.r0+(Math.atan2(b.y-a.y,b.x-a.x)-pinch.a0); it.rotLocked=true; draw(); return; }
   const p=ptr(e);
   if(!drag){ cv.style.cursor = handleAt(p)?"grab": (hit(p.x,p.y)?"move":"default"); return; }
   const it=drag.it; drag.moved=true;
   if(drag.mode==="move"){
     it.x=Math.max(-EX,Math.min(1000+EX,p.x-drag.ox)); it.y=Math.max(0,Math.min(1000,p.y-drag.oy));
+    if(isSprig(it)&&!it.rotLocked) radialRot(it);
     const o=outside(p); $("#trash").classList.add("on"); $("#trash").classList.toggle("hot",o);
   }
-  else if(drag.mode==="rot"){ it.rot = drag.rot0 + (Math.atan2(p.y-drag.cy,p.x-drag.cx)-drag.a0); if(e.shiftKey){ const st=Math.PI/12; it.rot=Math.round(it.rot/st)*st; } }
+  else if(drag.mode==="rot"){ it.rotLocked=true; it.rot = drag.rot0 + (Math.atan2(p.y-drag.cy,p.x-drag.cx)-drag.a0); if(e.shiftKey){ const st=Math.PI/12; it.rot=Math.round(it.rot/st)*st; } }
   else if(drag.mode==="scale"){ it.manual=true; it.scale = Math.max(.25,Math.min(4, drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/Math.max(drag.d0,1))); }
   draw();
 });
@@ -2685,14 +2694,15 @@ function addItem(sku, pos={}, label, noCommit){
   if(base) items = items.filter(i=>BYSKU[i.sku].layer_role!==inv.layer_role);
   const n=items.length, ang=n*2.399963, hn=items.filter(i=>['focal','secondary'].includes(BYSKU[i.sku].layer_role)).length+1, isHead=['focal','secondary'].includes(inv.layer_role), rad=Math.max(0,headDiaMM(hn,inv.diameter_mm)/2-inv.diameter_mm*.45)*PX_PER_MM*(isHead?Math.sqrt(Math.random()*.9+.1):.95);
   const it = Object.assign({uid:uidN++,sku,x:base?500:500+Math.cos(ang)*rad,y:base?500:500+Math.sin(ang)*rad,rot:Math.random()*6.283,scale:ROLE_SCALE[inv.layer_role]||1,flip:Math.random()<.5,z:uidN},pos);
+  if(!base&&isSprig(it)) radialRot(it);
   items.push(it); sel=it.uid; getImg(sku);
   if(!noCommit) commit(label||("Add "+inv.name));
   return it;
 }
 function op(label,fn){ const it=cur(); if(!it) return; fn(it); commit(label+" "+nameOf(it)); }
 function removeSel(){ const it=cur(); if(!it) return; items=items.filter(i=>i.uid!==it.uid); sel=null; commit("Remove "+nameOf(it)); toast("Removed "+nameOf(it),"Undo",undo); }
-$("#bRotL").onclick=()=>op("Rotate",i=>i.rot-=Math.PI/12);
-$("#bRotR").onclick=()=>op("Rotate",i=>i.rot+=Math.PI/12);
+$("#bRotL").onclick=()=>op("Rotate",i=>{i.rotLocked=true;i.rot-=Math.PI/12;});
+$("#bRotR").onclick=()=>op("Rotate",i=>{i.rotLocked=true;i.rot+=Math.PI/12;});
 $("#bSmall").onclick=()=>op("Resize",i=>{i.manual=true;i.scale=Math.max(.25,i.scale*.92);});
 $("#bBig").onclick=()=>op("Resize",i=>{i.manual=true;i.scale=Math.min(4,i.scale*1.08);});
 $("#bFlip").onclick=()=>op("Flip",i=>i.flip=!i.flip);
@@ -2739,14 +2749,14 @@ function layoutAll(list,rand){
   heads.forEach((h,i)=>{ const ar=Math.PI*(mm(h)/2)**2; cum+=ar/2;
     const r=n>1?Rc*Math.sqrt(cum/A)*(.97+rand()*.06):0, a=i*2.399963+rand()*.3; cum+=ar/2; h._r=r;
     h.x=500+Math.cos(a)*r; h.y=500+Math.sin(a)*r; h.rot=rand()*6.283;
-    if(!h.manual) h.scale=(1.1-.26*(Rc?r/Rc:0))*(.97+rand()*.06); });
+    if(!h.manual) h.scale=(1.05-.12*(Rc?r/Rc:0))*(.98+rand()*.04); });
   /* centre blooms sit on top: nearer the middle = drawn later */
   { const zs=heads.map(h=>h.z).sort((x,y)=>x-y); heads.slice().sort((x,y)=>y._r-x._r).forEach((h,i)=>{ h.z=zs[i]; delete h._r; }); }
   const edge=(L,reach,out)=>L.forEach((it,i)=>{ const a=(i+rand()*.7)/L.length*6.283+rand()*.4,
       r=Math.max(.3*Rtot, Rtot+(reach+(rand()-.5)*14)*PX_PER_MM-mm(it)/2*.85*PX_PER_MM);
-    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=out?a+Math.PI/2+(rand()-.5)*.7:rand()*6.283; if(!it.manual) it.scale=.94+rand()*.12; });
+    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; radialRot(it,(rand()-.5)*.16); if(!it.manual) it.scale=.94+rand()*.12; });
   edge(fol,22,true);
-  fol.forEach((it,i)=>{ if(fol.length>4&&i%3===2){ const a=rand()*6.283,r=Rtot*(.4+rand()*.2); it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; } });
+  fol.forEach((it,i)=>{ if(fol.length>4&&i%3===2){ const a=rand()*6.283,r=Rtot*(.4+rand()*.2); it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; radialRot(it,(rand()-.5)*.16); } });
   edge(fil,10,true);
   list.filter(i=>["wrap","vessel"].includes(role(i))).forEach(i=>{i.x=500;i.y=500;});
 }
