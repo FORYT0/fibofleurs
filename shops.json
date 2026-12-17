@@ -138,10 +138,6 @@
           "price": 45,
           "in_stock": true
         },
-        "FF-EUC-002": {
-          "price": 45,
-          "in_stock": true
-        },
         "FF-OLE-001": {
           "price": 50,
           "in_stock": true
@@ -151,19 +147,19 @@
           "in_stock": true
         },
         "FF-WRP-001": {
-          "price": 145,
+          "price": 155,
           "in_stock": true
         },
         "FF-WRP-002": {
-          "price": 120,
+          "price": 115,
           "in_stock": true
         },
         "FF-WRP-003": {
-          "price": 150,
+          "price": 160,
           "in_stock": true
         },
         "FF-VES-001": {
-          "price": 285,
+          "price": 300,
           "in_stock": true
         },
         "FF-STA-001": {
@@ -171,23 +167,23 @@
           "in_stock": true
         },
         "FF-SOL-001": {
-          "price": 50,
+          "price": 45,
           "in_stock": true
         },
         "FF-WAX-001": {
           "price": 75,
-          "in_stock": false
-        },
-        "FF-SAN-001": {
-          "price": 65,
           "in_stock": true
         },
+        "FF-SAN-001": {
+          "price": 60,
+          "in_stock": false
+        },
         "FF-HYP-001": {
-          "price": 70,
+          "price": 75,
           "in_stock": true
         },
         "FF-LEA-001": {
-          "price": 35,
+          "price": 40,
           "in_stock": true
         },
         "FF-EUC-003": {
@@ -195,7 +191,7 @@
           "in_stock": true
         },
         "FF-HYD-002": {
-          "price": 340,
+          "price": 325,
           "in_stock": true
         },
         "FF-HYD-003": {
@@ -207,19 +203,19 @@
           "in_stock": true
         },
         "FF-CAR-002": {
-          "price": 40,
+          "price": 45,
           "in_stock": true
         },
         "FF-ALS-001": {
-          "price": 60,
+          "price": 50,
           "in_stock": true
         },
         "FF-LIL-001": {
-          "price": 220,
+          "price": 230,
           "in_stock": true
         },
         "FF-LIL-002": {
-          "price": 150,
+          "price": 160,
           "in_stock": true
         },
         "FF-ROS-006": {
@@ -227,7 +223,7 @@
           "in_stock": true
         },
         "FF-ROS-007": {
-          "price": 125,
+          "price": 120,
           "in_stock": true
         }
       }
@@ -255,27 +251,27 @@
           "in_stock": true
         },
         "FF-ROS-002": {
-          "price": 150,
+          "price": 140,
           "in_stock": true
         },
         "FF-ROS-003": {
-          "price": 145,
+          "price": 140,
           "in_stock": true
         },
         "FF-ROS-004": {
-          "price": 135,
+          "price": 145,
           "in_stock": true
         },
         "FF-ROS-005": {
-          "price": 125,
+          "price": 135,
           "in_stock": true
         },
         "FF-DAH-001": {
-          "price": 260,
+          "price": 235,
           "in_stock": true
         },
         "FF-DAH-002": {
-          "price": 210,
+          "price": 235,
           "in_stock": true
         },
         "FF-DAH-003": {
@@ -283,27 +279,27 @@
           "in_stock": true
         },
         "FF-DAH-004": {
-          "price": 215,
+          "price": 210,
           "in_stock": true
         },
         "FF-PAE-001": {
-          "price": 420,
+          "price": 380,
           "in_stock": true
         },
         "FF-VAN-001": {
-          "price": 290,
+          "price": 300,
           "in_stock": true
         },
         "FF-ZAN-001": {
-          "price": 180,
+          "price": 185,
           "in_stock": true
         },
         "FF-RAN-001": {
-          "price": 105,
+          "price": 100,
           "in_stock": true
         },
         "FF-RAN-002": {
-          "price": 100,
+          "price": 105,
           "in_stock": true
         },
         "FF-RAN-003": {
@@ -315,7 +311,7 @@
           "in_stock": true
         },
         "FF-EUS-002": {
-          "price": 85,
+          "price": 90,
           "in_stock": true
         },
         "FF-GER-001": {
@@ -327,23 +323,23 @@
           "in_stock": true
         },
         "FF-GEN-001": {
-          "price": 140,
+          "price": 135,
           "in_stock": true
         },
         "FF-DEL-001": {
-          "price": 105,
+          "price": 115,
           "in_stock": true
         },
         "FF-DEL-002": {
-          "price": 110,
+          "price": 105,
           "in_stock": true
         },
         "FF-CEN-001": {
-          "price": 50,
+          "price": 55,
           "in_stock": true
         },
         "FF-TWE-001": {
-          "price": 105,
+          "price": 95,
           "in_stock": true
         },
         "FF-HEL-001": {
@@ -370,10 +366,6 @@
           "price": 50,
           "in_stock": true
         },
-        "FF-EUC-002": {
-          "price": 50,
-          "in_stock": true
-        },
         "FF-OLE-001": {
           "price": 55,
           "in_stock": true
@@ -387,19 +379,19 @@
           "in_stock": true
         },
         "FF-WRP-002": {
-          "price": 130,
+          "price": 125,
           "in_stock": true
         },
         "FF-WRP-003": {
-          "price": 155,
+          "price": 180,
           "in_stock": true
         },
         "FF-VES-001": {
-          "price": 320,
+          "price": 310,
           "in_stock": true
         },
         "FF-STA-001": {
-          "price": 75,
+          "price": 70,
           "in_stock": true
         },
         "FF-SOL-001": {
@@ -407,7 +399,7 @@
           "in_stock": true
         },
         "FF-WAX-001": {
-          "price": 90,
+          "price": 85,
           "in_stock": true
         },
         "FF-SAN-001": {
@@ -423,15 +415,15 @@
           "in_stock": true
         },
         "FF-EUC-003": {
-          "price": 55,
+          "price": 45,
           "in_stock": true
         },
         "FF-HYD-002": {
-          "price": 380,
+          "price": 375,
           "in_stock": true
         },
         "FF-HYD-003": {
-          "price": 430,
+          "price": 450,
           "in_stock": true
         },
         "FF-CAR-001": {
@@ -443,23 +435,23 @@
           "in_stock": true
         },
         "FF-ALS-001": {
-          "price": 65,
+          "price": 60,
           "in_stock": true
         },
         "FF-LIL-001": {
-          "price": 230,
+          "price": 245,
           "in_stock": true
         },
         "FF-LIL-002": {
-          "price": 180,
+          "price": 185,
           "in_stock": true
         },
         "FF-ROS-006": {
-          "price": 145,
+          "price": 135,
           "in_stock": true
         },
         "FF-ROS-007": {
-          "price": 150,
+          "price": 145,
           "in_stock": true
         }
       }
@@ -485,11 +477,11 @@
           "in_stock": true
         },
         "FF-ROS-002": {
-          "price": 115,
+          "price": 120,
           "in_stock": true
         },
         "FF-ROS-003": {
-          "price": 95,
+          "price": 105,
           "in_stock": true
         },
         "FF-ROS-004": {
@@ -497,7 +489,7 @@
           "in_stock": true
         },
         "FF-ROS-005": {
-          "price": 105,
+          "price": 95,
           "in_stock": true
         },
         "FF-DAH-001": {
@@ -505,7 +497,7 @@
           "in_stock": true
         },
         "FF-DAH-002": {
-          "price": 170,
+          "price": 175,
           "in_stock": true
         },
         "FF-DAH-003": {
@@ -513,19 +505,19 @@
           "in_stock": true
         },
         "FF-DAH-004": {
-          "price": 185,
+          "price": 170,
           "in_stock": true
         },
         "FF-PAE-001": {
-          "price": 305,
+          "price": 300,
           "in_stock": true
         },
         "FF-VAN-001": {
-          "price": 215,
+          "price": 230,
           "in_stock": true
         },
         "FF-ZAN-001": {
-          "price": 150,
+          "price": 140,
           "in_stock": true
         },
         "FF-RAN-001": {
@@ -533,11 +525,11 @@
           "in_stock": true
         },
         "FF-RAN-002": {
-          "price": 75,
+          "price": 85,
           "in_stock": true
         },
         "FF-RAN-003": {
-          "price": 85,
+          "price": 75,
           "in_stock": true
         },
         "FF-EUS-001": {
@@ -553,7 +545,7 @@
           "in_stock": true
         },
         "FF-COS-001": {
-          "price": 50,
+          "price": 55,
           "in_stock": true
         },
         "FF-GEN-001": {
@@ -561,15 +553,15 @@
           "in_stock": true
         },
         "FF-DEL-001": {
-          "price": 95,
-          "in_stock": true
-        },
-        "FF-DEL-002": {
           "price": 85,
           "in_stock": true
         },
+        "FF-DEL-002": {
+          "price": 90,
+          "in_stock": true
+        },
         "FF-CEN-001": {
-          "price": 40,
+          "price": 45,
           "in_stock": true
         },
         "FF-TWE-001": {
@@ -577,15 +569,15 @@
           "in_stock": true
         },
         "FF-HEL-001": {
-          "price": 95,
+          "price": 90,
           "in_stock": true
         },
         "FF-CHR-001": {
-          "price": 55,
+          "price": 50,
           "in_stock": true
         },
         "FF-CHR-002": {
-          "price": 50,
+          "price": 55,
           "in_stock": true
         },
         "FF-GYP-001": {
@@ -597,10 +589,6 @@
           "in_stock": true
         },
         "FF-EUC-001": {
-          "price": 35,
-          "in_stock": true
-        },
-        "FF-EUC-002": {
           "price": 40,
           "in_stock": true
         },
@@ -609,23 +597,23 @@
           "in_stock": true
         },
         "FF-RUS-001": {
-          "price": 40,
+          "price": 35,
           "in_stock": true
         },
         "FF-WRP-001": {
-          "price": 135,
+          "price": 130,
           "in_stock": true
         },
         "FF-WRP-002": {
-          "price": 100,
+          "price": 110,
           "in_stock": true
         },
         "FF-WRP-003": {
-          "price": 125,
+          "price": 135,
           "in_stock": true
         },
         "FF-VES-001": {
-          "price": 250,
+          "price": 270,
           "in_stock": true
         },
         "FF-STA-001": {
@@ -633,39 +621,39 @@
           "in_stock": true
         },
         "FF-SOL-001": {
-          "price": 45,
-          "in_stock": false
+          "price": 40,
+          "in_stock": true
         },
         "FF-WAX-001": {
-          "price": 75,
+          "price": 65,
           "in_stock": true
         },
         "FF-SAN-001": {
-          "price": 50,
-          "in_stock": true
-        },
-        "FF-HYP-001": {
           "price": 55,
           "in_stock": true
         },
+        "FF-HYP-001": {
+          "price": 60,
+          "in_stock": false
+        },
         "FF-LEA-001": {
-          "price": 30,
+          "price": 40,
           "in_stock": true
         },
         "FF-EUC-003": {
-          "price": 45,
+          "price": 40,
           "in_stock": true
         },
         "FF-HYD-002": {
-          "price": 325,
+          "price": 285,
           "in_stock": true
         },
         "FF-HYD-003": {
-          "price": 355,
+          "price": 310,
           "in_stock": true
         },
         "FF-CAR-001": {
-          "price": 40,
+          "price": 45,
           "in_stock": true
         },
         "FF-CAR-002": {
@@ -673,19 +661,19 @@
           "in_stock": true
         },
         "FF-ALS-001": {
-          "price": 45,
+          "price": 50,
           "in_stock": true
         },
         "FF-LIL-001": {
-          "price": 200,
+          "price": 185,
           "in_stock": true
         },
         "FF-LIL-002": {
-          "price": 135,
+          "price": 140,
           "in_stock": true
         },
         "FF-ROS-006": {
-          "price": 120,
+          "price": 105,
           "in_stock": true
         },
         "FF-ROS-007": {
@@ -711,63 +699,63 @@
       "demo": true,
       "stems": {
         "FF-ROS-001": {
-          "price": 170,
+          "price": 160,
           "in_stock": true
         },
         "FF-ROS-002": {
-          "price": 130,
+          "price": 125,
           "in_stock": true
         },
         "FF-ROS-003": {
-          "price": 115,
+          "price": 110,
           "in_stock": true
         },
         "FF-ROS-004": {
-          "price": 120,
-          "in_stock": true
-        },
-        "FF-ROS-005": {
           "price": 115,
           "in_stock": true
         },
+        "FF-ROS-005": {
+          "price": 120,
+          "in_stock": true
+        },
         "FF-DAH-001": {
-          "price": 205,
+          "price": 215,
           "in_stock": true
         },
         "FF-DAH-002": {
-          "price": 170,
+          "price": 200,
           "in_stock": true
         },
         "FF-DAH-003": {
-          "price": 185,
-          "in_stock": false
+          "price": 190,
+          "in_stock": true
         },
         "FF-DAH-004": {
-          "price": 195,
+          "price": 185,
           "in_stock": true
         },
         "FF-PAE-001": {
-          "price": 320,
+          "price": 300,
           "in_stock": true
         },
         "FF-VAN-001": {
-          "price": 245,
-          "in_stock": true
+          "price": 235,
+          "in_stock": false
         },
         "FF-ZAN-001": {
-          "price": 150,
+          "price": 155,
           "in_stock": true
         },
         "FF-RAN-001": {
-          "price": 85,
+          "price": 80,
           "in_stock": true
         },
         "FF-RAN-002": {
-          "price": 85,
-          "in_stock": false
+          "price": 90,
+          "in_stock": true
         },
         "FF-RAN-003": {
-          "price": 80,
+          "price": 85,
           "in_stock": true
         },
         "FF-EUS-001": {
@@ -775,27 +763,27 @@
           "in_stock": true
         },
         "FF-EUS-002": {
-          "price": 80,
-          "in_stock": true
+          "price": 75,
+          "in_stock": false
         },
         "FF-GER-001": {
-          "price": 65,
+          "price": 60,
           "in_stock": true
         },
         "FF-COS-001": {
-          "price": 50,
+          "price": 55,
           "in_stock": true
         },
         "FF-GEN-001": {
-          "price": 110,
+          "price": 120,
           "in_stock": true
         },
         "FF-DEL-001": {
-          "price": 90,
+          "price": 95,
           "in_stock": true
         },
         "FF-DEL-002": {
-          "price": 95,
+          "price": 85,
           "in_stock": true
         },
         "FF-CEN-001": {
@@ -803,11 +791,11 @@
           "in_stock": true
         },
         "FF-TWE-001": {
-          "price": 85,
+          "price": 80,
           "in_stock": true
         },
         "FF-HEL-001": {
-          "price": 100,
+          "price": 105,
           "in_stock": true
         },
         "FF-CHR-001": {
@@ -815,7 +803,7 @@
           "in_stock": true
         },
         "FF-CHR-002": {
-          "price": 50,
+          "price": 60,
           "in_stock": true
         },
         "FF-GYP-001": {
@@ -827,35 +815,31 @@
           "in_stock": true
         },
         "FF-EUC-001": {
-          "price": 45,
-          "in_stock": true
-        },
-        "FF-EUC-002": {
-          "price": 45,
-          "in_stock": true
-        },
-        "FF-OLE-001": {
-          "price": 50,
-          "in_stock": true
-        },
-        "FF-RUS-001": {
           "price": 40,
           "in_stock": true
         },
+        "FF-OLE-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 45,
+          "in_stock": true
+        },
         "FF-WRP-001": {
-          "price": 135,
+          "price": 130,
           "in_stock": true
         },
         "FF-WRP-002": {
-          "price": 115,
+          "price": 120,
           "in_stock": true
         },
         "FF-WRP-003": {
-          "price": 150,
+          "price": 145,
           "in_stock": true
         },
         "FF-VES-001": {
-          "price": 285,
+          "price": 265,
           "in_stock": true
         },
         "FF-STA-001": {
@@ -867,19 +851,19 @@
           "in_stock": true
         },
         "FF-WAX-001": {
-          "price": 70,
+          "price": 80,
           "in_stock": true
         },
         "FF-SAN-001": {
-          "price": 60,
+          "price": 55,
           "in_stock": true
         },
         "FF-HYP-001": {
-          "price": 60,
+          "price": 65,
           "in_stock": true
         },
         "FF-LEA-001": {
-          "price": 40,
+          "price": 35,
           "in_stock": true
         },
         "FF-EUC-003": {
@@ -887,39 +871,39 @@
           "in_stock": true
         },
         "FF-HYD-002": {
-          "price": 310,
+          "price": 335,
           "in_stock": true
         },
         "FF-HYD-003": {
-          "price": 365,
+          "price": 325,
           "in_stock": true
         },
         "FF-CAR-001": {
-          "price": 40,
+          "price": 45,
           "in_stock": true
         },
         "FF-CAR-002": {
-          "price": 45,
-          "in_stock": false
+          "price": 40,
+          "in_stock": true
         },
         "FF-ALS-001": {
-          "price": 55,
+          "price": 50,
           "in_stock": true
         },
         "FF-LIL-001": {
-          "price": 190,
+          "price": 210,
           "in_stock": true
         },
         "FF-LIL-002": {
-          "price": 145,
+          "price": 140,
           "in_stock": true
         },
         "FF-ROS-006": {
-          "price": 110,
-          "in_stock": true
+          "price": 130,
+          "in_stock": false
         },
         "FF-ROS-007": {
-          "price": 110,
+          "price": 125,
           "in_stock": true
         }
       }
@@ -942,83 +926,83 @@
       "demo": true,
       "stems": {
         "FF-ROS-001": {
-          "price": 225,
+          "price": 220,
           "in_stock": true
         },
         "FF-ROS-002": {
-          "price": 180,
-          "in_stock": true
+          "price": 170,
+          "in_stock": false
         },
         "FF-ROS-003": {
-          "price": 150,
+          "price": 145,
           "in_stock": true
         },
         "FF-ROS-004": {
-          "price": 155,
+          "price": 145,
           "in_stock": true
         },
         "FF-ROS-005": {
-          "price": 160,
+          "price": 150,
           "in_stock": true
         },
         "FF-DAH-001": {
-          "price": 285,
+          "price": 305,
           "in_stock": true
         },
         "FF-DAH-002": {
-          "price": 265,
+          "price": 250,
           "in_stock": true
         },
         "FF-DAH-003": {
-          "price": 270,
+          "price": 260,
           "in_stock": true
         },
         "FF-DAH-004": {
-          "price": 280,
+          "price": 265,
           "in_stock": true
         },
         "FF-PAE-001": {
-          "price": 440,
-          "in_stock": false
+          "price": 455,
+          "in_stock": true
         },
         "FF-VAN-001": {
-          "price": 300,
+          "price": 335,
           "in_stock": true
         },
         "FF-ZAN-001": {
-          "price": 205,
+          "price": 215,
           "in_stock": true
         },
         "FF-RAN-001": {
-          "price": 110,
+          "price": 125,
           "in_stock": true
         },
         "FF-RAN-002": {
-          "price": 120,
+          "price": 115,
           "in_stock": false
         },
         "FF-RAN-003": {
-          "price": 120,
-          "in_stock": true
-        },
-        "FF-EUS-001": {
           "price": 110,
           "in_stock": true
         },
+        "FF-EUS-001": {
+          "price": 100,
+          "in_stock": true
+        },
         "FF-EUS-002": {
-          "price": 105,
+          "price": 100,
           "in_stock": true
         },
         "FF-GER-001": {
-          "price": 90,
-          "in_stock": true
+          "price": 95,
+          "in_stock": false
         },
         "FF-COS-001": {
-          "price": 75,
+          "price": 80,
           "in_stock": true
         },
         "FF-GEN-001": {
-          "price": 155,
+          "price": 165,
           "in_stock": true
         },
         "FF-DEL-001": {
@@ -1026,7 +1010,7 @@
           "in_stock": true
         },
         "FF-DEL-002": {
-          "price": 140,
+          "price": 130,
           "in_stock": true
         },
         "FF-CEN-001": {
@@ -1034,34 +1018,30 @@
           "in_stock": true
         },
         "FF-TWE-001": {
-          "price": 125,
+          "price": 115,
           "in_stock": true
         },
         "FF-HEL-001": {
-          "price": 145,
+          "price": 140,
           "in_stock": true
         },
         "FF-CHR-001": {
-          "price": 80,
+          "price": 85,
           "in_stock": true
         },
         "FF-CHR-002": {
-          "price": 70,
-          "in_stock": true
-        },
-        "FF-GYP-001": {
           "price": 75,
           "in_stock": true
         },
-        "FF-ASP-001": {
-          "price": 50,
+        "FF-GYP-001": {
+          "price": 80,
           "in_stock": true
         },
-        "FF-EUC-001": {
+        "FF-ASP-001": {
           "price": 55,
           "in_stock": true
         },
-        "FF-EUC-002": {
+        "FF-EUC-001": {
           "price": 60,
           "in_stock": true
         },
@@ -1070,19 +1050,19 @@
           "in_stock": true
         },
         "FF-RUS-001": {
-          "price": 60,
-          "in_stock": false
+          "price": 55,
+          "in_stock": true
         },
         "FF-WRP-001": {
-          "price": 195,
+          "price": 205,
           "in_stock": true
         },
         "FF-WRP-002": {
-          "price": 170,
+          "price": 155,
           "in_stock": true
         },
         "FF-WRP-003": {
-          "price": 200,
+          "price": 180,
           "in_stock": true
         },
         "FF-VES-001": {
@@ -1090,39 +1070,39 @@
           "in_stock": true
         },
         "FF-STA-001": {
-          "price": 95,
+          "price": 90,
           "in_stock": true
         },
         "FF-SOL-001": {
           "price": 65,
-          "in_stock": false
+          "in_stock": true
         },
         "FF-WAX-001": {
-          "price": 100,
+          "price": 110,
           "in_stock": true
         },
         "FF-SAN-001": {
-          "price": 85,
+          "price": 80,
           "in_stock": true
         },
         "FF-HYP-001": {
-          "price": 95,
+          "price": 90,
           "in_stock": true
         },
         "FF-LEA-001": {
-          "price": 50,
+          "price": 55,
           "in_stock": true
         },
         "FF-EUC-003": {
           "price": 60,
-          "in_stock": true
+          "in_stock": false
         },
         "FF-HYD-002": {
-          "price": 475,
+          "price": 440,
           "in_stock": true
         },
         "FF-HYD-003": {
-          "price": 475,
+          "price": 530,
           "in_stock": true
         },
         "FF-CAR-001": {
@@ -1134,15 +1114,15 @@
           "in_stock": true
         },
         "FF-ALS-001": {
-          "price": 75,
+          "price": 70,
           "in_stock": true
         },
         "FF-LIL-001": {
-          "price": 265,
+          "price": 295,
           "in_stock": true
         },
         "FF-LIL-002": {
-          "price": 225,
+          "price": 200,
           "in_stock": true
         },
         "FF-ROS-006": {
@@ -1150,7 +1130,7 @@
           "in_stock": true
         },
         "FF-ROS-007": {
-          "price": 155,
+          "price": 160,
           "in_stock": true
         }
       }

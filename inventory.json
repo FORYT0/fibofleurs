@@ -181,7 +181,8 @@
         "hd": "botanical-assets/hd/zantedeschia-aubergine.webp",
         "4k": "botanical-assets/4k/zantedeschia-aubergine.png"
       },
-      "active": true
+      "active": true,
+      "fill": 1.132
     },
     {
       "sku": "FF-RAN-001",
@@ -421,7 +422,8 @@
         "4k": "botanical-assets/4k/asparagus-plumosa-aerial.png"
       },
       "active": true,
-      "dir": 0.35
+      "dir": 0.35,
+      "fill": 1.029
     },
     {
       "sku": "FF-EUC-001",
@@ -449,8 +451,9 @@
         "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
         "4k": "botanical-assets/4k/eucalyptus-seeded.png"
       },
-      "active": true,
-      "dir": 0.66
+      "active": false,
+      "dir": 0.66,
+      "fill": 1.088
     },
     {
       "sku": "FF-OLE-001",
@@ -506,7 +509,8 @@
         "hd": "botanical-assets/hd/wrap-natural-kraft.webp",
         "4k": "botanical-assets/4k/wrap-natural-kraft.png"
       },
-      "active": true
+      "active": true,
+      "fill": 0.93
     },
     {
       "sku": "FF-WRP-003",
@@ -661,7 +665,8 @@
         "4k": "botanical-assets/4k/eucalyptus-sprig.png"
       },
       "active": true,
-      "dir": -0.61
+      "dir": -0.61,
+      "fill": 0.965
     },
     {
       "sku": "FF-HYD-002",
@@ -675,7 +680,8 @@
         "hd": "botanical-assets/hd/hydrangea-white-head.webp",
         "4k": "botanical-assets/4k/hydrangea-white-head.png"
       },
-      "active": true
+      "active": true,
+      "fill": 0.952
     },
     {
       "sku": "FF-HYD-003",
@@ -689,7 +695,8 @@
         "hd": "botanical-assets/hd/hydrangea-blue-head.webp",
         "4k": "botanical-assets/4k/hydrangea-blue-head.png"
       },
-      "active": true
+      "active": true,
+      "fill": 0.95
     },
     {
       "sku": "FF-CAR-001",
