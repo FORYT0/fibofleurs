@@ -87,7 +87,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .sw:hover{transform:scale(1.12)}
 .sw.on{box-shadow:0 0 0 2px var(--accent)}
 #canvasWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-#cvBox{position:relative;height:100%;aspect-ratio:1;max-width:100%;max-height:100%}
+#cvBox{position:relative;height:100%;aspect-ratio:1;max-width:100%;max-height:100%;margin:0 auto}
 #cv{background:#222;border-radius:16px;box-shadow:var(--sh);touch-action:none;width:100%;height:100%;display:block;transition:box-shadow .15s}
 #cvBox.dropping #cv{box-shadow:0 0 0 3px var(--accent),var(--sh)}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;gap:6px;padding:20px;transition:opacity .2s}
@@ -2366,6 +2366,7 @@ function toast(m, actLabel, actFn){
 
 /* ================= STATE & HISTORY (undo / redo / edit stamps) ================= */
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let EX = 0;   /* extra logical table width on each side (workspace fills the stage) */
 let items = [], sel = null, uidN = 1, roleFilter = "all", query = "";
 let hist = [], hIdx = 0, askReply = null, bg = "shadow", shadow = 55;
 const imgCache = {}, INFO = {};
@@ -2454,10 +2455,12 @@ function hit(px,py){
 }
 
 /* ================= RENDER ================= */
-function render(g, size, tier, overlay, list=items, bgName=bg){
-  const k = size/1000;
-  g.save(); g.clearRect(0,0,size,size);
-  if(!(overlay&&bgName==="shadow")) g.drawImage(bgCanvas(bgName,size),0,0);
+function render(g, size, tier, overlay, list=items, bgName=bg, zoom=1){
+  const k = size/1000, ex = overlay?EX:0, W = size+2*ex*k;
+  g.save(); g.clearRect(0,0,W,size);
+  if(!(overlay&&bgName==="shadow")){ const bc=bgCanvas(bgName,Math.ceil(W)); g.drawImage(bc,0,-(bc.height-size)/2); }
+  g.translate(ex*k,0);
+  if(zoom!==1){ g.translate(size/2,size/2); g.scale(zoom,zoom); g.translate(-size/2,-size/2); }
   for(const it of ordered(list)){
     const im = getImg(it.sku,tier); if(!im._ok) continue;
     const s = itemSize(it)*k;
@@ -2548,8 +2551,8 @@ function renderBg(){
 
 /* ================= POINTER ================= */
 let drag=null;
-function ptr(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*1000/r.width, y:(e.clientY-r.top)*1000/r.height}; }
-const HS=()=>Math.max(1,520/Math.max(cv.getBoundingClientRect().width,1));
+function ptr(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*(1000+2*EX)/r.width-EX, y:(e.clientY-r.top)*1000/r.height}; }
+const HS=()=>Math.max(1,520/Math.max(cv.getBoundingClientRect().height,1));
 function handleAt(p){
   const it = items.find(i=>i.uid===sel); if(!it) return null;
   const r = itemSize(it)*FILL/2, c=Math.cos(it.rot), s=Math.sin(it.rot);
@@ -2561,7 +2564,7 @@ function handleAt(p){
   return null;
 }
 const nameOf = it => BYSKU[it.sku].name;
-const outside = p => p.x<-30||p.y<-30||p.x>1030||p.y>1030;
+const outside = p => p.x<-EX-30||p.y<-30||p.x>1030+EX||p.y>1030;
 const touches=new Map(); let pinch=null;
 cv.addEventListener("pointerdown",e=>{
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -2582,7 +2585,7 @@ cv.addEventListener("pointermove",e=>{
   if(!drag){ cv.style.cursor = handleAt(p)?"grab": (hit(p.x,p.y)?"move":"default"); return; }
   const it=drag.it; drag.moved=true;
   if(drag.mode==="move"){
-    it.x=Math.max(0,Math.min(1000,p.x-drag.ox)); it.y=Math.max(0,Math.min(1000,p.y-drag.oy));
+    it.x=Math.max(-EX,Math.min(1000+EX,p.x-drag.ox)); it.y=Math.max(0,Math.min(1000,p.y-drag.oy));
     const o=outside(p); $("#trash").classList.add("on"); $("#trash").classList.toggle("hot",o);
   }
   else if(drag.mode==="rot"){ it.rot = drag.rot0 + (Math.atan2(p.y-drag.cy,p.x-drag.cx)-drag.a0); if(e.shiftKey){ const st=Math.PI/12; it.rot=Math.round(it.rot/st)*st; } }
@@ -2616,7 +2619,7 @@ cvBox.addEventListener("drop",e=>{
   e.preventDefault(); cvBox.classList.remove("dropping");
   const sku=e.dataTransfer.getData("text/fibo-sku"); if(!sku||!BYSKU[sku]) return;
   const p=ptr(e); const role=BYSKU[sku].layer_role;
-  addItem(sku,(role==="wrap"||role==="vessel")?{}:{x:Math.max(40,Math.min(960,p.x)),y:Math.max(40,Math.min(960,p.y))});
+  addItem(sku,(role==="wrap"||role==="vessel")?{}:{x:Math.max(40-EX,Math.min(960+EX,p.x)),y:Math.max(40,Math.min(960,p.y))});
 });
 
 /* ================= EDIT OPS ================= */
@@ -2861,7 +2864,9 @@ async function ensureLoaded(tier){
 async function renderToBlob(size,tier){
   await ensureLoaded(tier);
   for(const s of new Set(items.map(i=>i.sku))){ const im=getImg(s,tier); if(im._err){ imgCache[s+"|"+tier]=getImg(s,"hd"); } }
-  const c=document.createElement("canvas"); c.width=c.height=size; render(c.getContext("2d"),size,tier,false);
+  let R=0; for(const it of items) R=Math.max(R,Math.max(Math.abs(it.x-500),Math.abs(it.y-500))+itemSize(it)*FILL/2);
+  const zoom=R>480?480/R:1;   /* the table is wider than the picture: shrink to fit everything */
+  const c=document.createElement("canvas"); c.width=c.height=size; render(c.getContext("2d"),size,tier,false,items,bg,zoom);
   return new Promise((res,rej)=>{ try{ c.toBlob(b=>b?res(b):rej(new Error("toBlob failed")),"image/png"); }catch(e){rej(e);} });
 }
 function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
@@ -3015,7 +3020,7 @@ function ago(t){ const s=Math.max(0,(Date.now()-t)/1000|0); if(s<10) return "now
 
 /* custom drag ghost sized like the item on the table */
 function dragGhost(e,it){
-  const r=cv.getBoundingClientRect(); const px=Math.round(itemSize({sku:it.sku,scale:ROLE_SCALE[it.layer_role]||1})*FILL*r.width/1000);
+  const r=cv.getBoundingClientRect(); const px=Math.round(itemSize({sku:it.sku,scale:ROLE_SCALE[it.layer_role]||1})*FILL*r.height/1000);
   const g=document.createElement("img"); g.src=it.files.hd; const z=Math.max(70,Math.min(px,260)); g.style.cssText="position:fixed;left:-999px;top:-999px;width:"+z+"px;height:"+z+"px;object-fit:contain;opacity:.92";
   document.body.appendChild(g); try{ e.dataTransfer.setDragImage(g,z/2,z/2); }catch(_){} setTimeout(()=>g.remove(),0);
 }
@@ -3028,7 +3033,7 @@ function placeTool(){
   const r=cv.getBoundingClientRect(), k=r.height/1000, sz=itemSize(it)*FILL/2;
   const w=t.offsetWidth, h=t.offsetHeight, W=r.width, H=r.height;
   let y=(it.y-sz-34)*k-h-6; if(y<4) y=(it.y+sz+36)*k; y=Math.max(4,Math.min(H-h-4,y));
-  let x=it.x*k-w/2; x=Math.max(4,Math.min(W-w-4,x));
+  let x=(it.x+EX)*k-w/2; x=Math.max(4,Math.min(W-w-4,x));
   t.style.left=x+"px"; t.style.top=y+"px"; t.style.transform="none";
 }
 addEventListener("resize",()=>placeTool());
@@ -3103,6 +3108,15 @@ const _cm=closeModal; closeModal=function(){ _cm(); if(lastFocus&&lastFocus.focu
   sl.addEventListener("input",()=>{ setShadow(+sl.value,false); val.textContent=sl.value==0?"off":sl.value+"%"; sl.style.setProperty("--p",sl.value+"%"); });
   sl.addEventListener("change",()=>{ setShadow(+sl.value,true); });
   window.syncShadow=sync; sync(); })();
+
+/* the table fills the whole stage: wider than tall on wide screens */
+function sizeTable(){
+  const box=$("#cvBox"), w=$("#canvasWrap").getBoundingClientRect(); let ex=0;
+  if(innerWidth>900&&w.height>200){ const a=Math.min(2.4,Math.max(1,w.width/w.height)); ex=Math.round((a-1)*500); }
+  if(ex!==EX||cv.width!==1000+2*ex){ EX=ex; cv.width=1000+2*EX; cv.height=1000; }
+  box.style.aspectRatio=(1000+2*EX)+"/1000"; draw(); placeTool();
+}
+if(window.ResizeObserver) new ResizeObserver(()=>sizeTable()).observe($("#canvasWrap")); addEventListener("resize",sizeTable); sizeTable();
 /* ================= FIBO · INTENT ENGINE (gifts, occasions, recipients, budget) ================= */
 const R=(name,tags,cols,why,w,f,s,g,l)=>({name,tags,cols,why,w,f,s,g,l});
 const K="wrap-natural-kraft",V="wrap-ivory-linen",S="wrap-charcoal-slate";
