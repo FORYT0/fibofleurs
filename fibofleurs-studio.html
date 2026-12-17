@@ -191,6 +191,25 @@ h3{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:va
 .errmsg{color:#b02a2a;font-size:12px;min-height:0}
 .errmsg:empty{display:none}
 input.bad{border-color:#d44!important}
+
+.intent{background:linear-gradient(180deg,#fff,#fbf6f7);border:1px solid #f0dde2;border-radius:14px;padding:12px;margin-bottom:14px}
+.intent .ih{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.intent .ih b{font-size:15px}.intent .ih span{font-size:12px;color:var(--muted)}
+.intent .ih:has(span){display:block}.intent .ih span{display:block;margin-top:2px}
+.intent .sig{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
+.intent .lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600;margin:10px 0 5px}
+.intent .chips{margin-top:0}
+.intent .chip.wide{text-align:left;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.3}
+.intent .chip.on{background:var(--accent);border-color:var(--accent)}
+.lnk{border:0;background:none;color:var(--accent);font-weight:600;padding:0;font-size:12.5px}
+.note{font-size:12px;color:var(--accent-d);background:var(--accent-soft);border-radius:8px;padding:6px 9px;margin-top:10px}
+.recs{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rec{display:flex;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px;transition:.15s var(--ease)}
+.rec:hover{border-color:var(--accent);box-shadow:var(--sh);transform:translateY(-1px)}
+.rec canvas{width:84px;height:84px;border-radius:9px;flex:none}
+.rec .rt{min-width:0}.rec .rt b{font-size:13px}.rec .rt p{margin:2px 0;font-size:12px;color:var(--ink2);line-height:1.3}
+.rec .rp{font-size:11.5px;color:var(--muted)}
+.badge{background:var(--accent);color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px;font-weight:600}
 /* modal */
 #modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 #modal .hd h2{margin:0;font-size:18px;font-family:Georgia,serif;flex:1}
@@ -2456,9 +2475,9 @@ let raf=0; function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0
 
 
 /* ================= AUTO PROPORTIONS: wrap fits the bouquet ================= */
-function fitWrap(){
-  const w=items.find(i=>BYSKU[i.sku].layer_role==="wrap"); if(!w||w.manual) return;
-  const others=items.filter(i=>!["wrap","vessel"].includes(BYSKU[i.sku].layer_role));
+function fitWrap(list=items){
+  const w=list.find(i=>BYSKU[i.sku].layer_role==="wrap"); if(!w||w.manual) return;
+  const others=list.filter(i=>!["wrap","vessel"].includes(BYSKU[i.sku].layer_role));
   w.x=500; w.y=500;
   if(!others.length){ w.scale=.8; return; }
   let ext=0; for(const i of others) ext=Math.max(ext,Math.hypot(i.x-500,i.y-500)+itemSize(i)*FILL*0.3);
@@ -2711,13 +2730,14 @@ const COLOUR_WORDS={red:"red",pink:"pink",blush:"blush",rose:"pink",white:"white
 const OCCASIONS=[[/romant|love|anniversar|valentine|date/,"Classic red","Romance calls for deep reds."],[/wedding|bride|pure|elegan|simple/,"Pure white","Soft whites look elegant and timeless."],[/birthday|cheer|bright|happy|sun|warm/,"Sunset warm","Warm, sunny colours lift any birthday."],[/sympath|calm|peace|condol|ocean/,"Ocean blues","Cool blues feel calm and thoughtful."],[/mother|mum|mom|thank|soft|gentle|pretty/,"Blush romance","Soft blush tones are a safe, lovely choice."],[/moody|dramatic|dark|night|bold|purple|violet/,"Violet dusk","Deep violets are bold and dramatic."]];
 function askFibo(text){
   const t=text.toLowerCase().trim(); if(!t) return;
+  if(intentFromText(t)) return;
   for(const [re,name,why] of OCCASIONS){ if(re.test(t)&&!/\b(red|pink)\b/.test(t)){ askReply={text:why+" Want me to load “"+name+"”?",picks:[],actions:[{label:"Load “"+name+"”",primary:1,fn:()=>applyPreset(name)}]}; return refresh(false); } }
   for(const w of Object.keys(COLOUR_WORDS)){ if(new RegExp("\\b"+w).test(t)){ const word=COLOUR_WORDS[w]; const s=suggest(["focal","secondary"],8,word);
     askReply=s.length?{text:`Here are ${word} blooms. Click one to add it.`,picks:s,actions:[]}:{text:`I couldn’t find ${word} stems — try another colour.`,picks:[],actions:[]}; return refresh(false); } }
   if(/cheap|budget|afford|less|save/.test(t)){ const s=INV.filter(i=>i.active&&["focal","secondary"].includes(i.layer_role)).sort((a,b)=>a.baseline_price_kes-b.baseline_price_kes).slice(0,8).map(i=>i.sku); askReply={text:"Budget-friendly blooms that still look great:",picks:s,actions:[]}; return refresh(false); }
   if(/green|leaf|foliage/.test(t)){ askReply={text:"Greenery options:",picks:suggest(["foliage"],6),actions:[]}; return refresh(false); }
   if(/fill|finish|complete|help|auto|surprise/.test(t)){ autoFill(); return; }
-  askReply={text:"I can help with colours (“something blue”), occasions (“romantic”, “birthday”), budget (“cheaper”) or “fill the gaps for me”.",picks:[],actions:[]}; refresh(false);
+  askReply={text:"Tell me the occasion and who it’s for (“get well for my mum”), add a budget (“under 2000”), ask for a colour (“something blue”) or say “fill the gaps for me”.",picks:[],actions:[]}; refresh(false);
 }
 
 /* ================= UI: PALETTE, ASSISTANT, STEMS, HISTORY ================= */
@@ -2756,12 +2776,13 @@ function actsHTML(a){ return a.length?`<div class="acts">${a.map((x,i)=>`<button
 function renderAI(){
   const A=advice(), box=$("#p-ai");
   const stepsHTML=`<div class="steps">${STAGES.map(([k,l])=>{ const done=k==="wrap"?roleCount("wrap")>=1:k==="focal"?roleCount("focal")>=2:k==="foliage"?roleCount("foliage")>=2:k==="secondary"?roleCount("secondary")>=2:roleCount("filler")>=1; return `<button class="stp ${done?"done":(A.stage===k?"now":"")}" data-stage="${k}" title="Show ${l.toLowerCase()} stems"><i></i>${done?"✓ ":""}${l}</button>`; }).join("")}</div>`;
-  box.innerHTML=stepsHTML+
+  box.innerHTML=intentHTML()+stepsHTML+
    `<div class="msg"><div class="av">✿</div><div class="bub" id="advBub"><b>${esc(A.title)}</b>${esc(A.text)}${A.picks.length?`<div style="margin-top:8px;font-size:11px;color:var(--muted)">${esc(A.pickLabel||"Suggestions")} · click to add</div>`:""}${picksHTML(A.picks)}${actsHTML(A.actions)}${A.tips?`<div class="tips">${esc(A.tips)}</div>`:""}</div></div>`+
    (askReply?`<div class="msg"><div class="av">✿</div><div class="bub" id="askBub">${esc(askReply.text)}${picksHTML(askReply.picks)}${actsHTML(askReply.actions)}</div></div>`:"")+
-   `<div class="ask"><input type="text" id="askIn" placeholder="Ask Fibo… e.g. “something blue”, “romantic”"><button class="btn sm primary" id="askGo">Ask</button></div>
+   `<div class="ask"><input type="text" id="askIn" placeholder="e.g. “apology for my wife, under 3000”"><button class="btn sm primary" id="askGo">Ask</button></div>
     <div class="tips" style="margin-top:14px">Shortcuts: <kbd>Del</kbd> remove · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>[</kbd> <kbd>]</kbd> rotate · <kbd>+</kbd> <kbd>-</kbd> size</div>`;
   box.querySelectorAll(".stp").forEach(b=>b.onclick=()=>{ const m={wrap:"base",focal:"focal",foliage:"foliage",secondary:"secondary",filler:"filler"}; roleFilter=m[b.dataset.stage]; buildPalette(); if(matchMedia("(max-width:900px)").matches) $("#left").scrollIntoView({behavior:"smooth"}); toast("Showing "+ROLE_LABEL[roleFilter].toLowerCase()); });
+  bindIntent(box);
   bindBubble($("#advBub"),A.actions); if(askReply) bindBubble($("#askBub"),askReply.actions);
   const go=()=>askFibo($("#askIn").value); $("#askGo").onclick=go; $("#askIn").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
 }
@@ -3032,6 +3053,7 @@ function afterModal(){
     if(step){ hd.insertAdjacentHTML("afterend",`<div class="steps2" style="padding:0 20px 8px">${["Florist","Details","Sent"].map((l,i)=>i+1===step?`<b>${i+1}. ${l}</b>`:`<span>${i+1}. ${l}</span>`).join(" › ")}</div>`); }
     const x=hd.querySelector(".x"); if(x) x.setAttribute("aria-label","Close"); }
   const f=modal.querySelector("#cName")||modal.querySelector("[data-shop]")||modal.querySelector("button"); if(f) setTimeout(()=>f.focus({preventScroll:true}),30);
+  const cm=modal.querySelector("#cMsg"); if(cm&&pendingCard&&!cm.value) cm.value=pendingCard;
   const ph=modal.querySelector("#cPhone"); if(ph){ ph.setAttribute("inputmode","tel"); ph.addEventListener("input",()=>{ const d=ph.value.replace(/[^\d+]/g,""); ph.value=d.startsWith("+")?d:d.replace(/^(\d{4})(\d{0,3})(\d{0,3}).*/,(m,a,b,c)=>[a,b,c].filter(Boolean).join(" ")); setErr(ph,""); }); ph.addEventListener("blur",()=>validate(["cPhone"])); }
   const d=modal.querySelector("#cDate"); if(d){ d.min=new Date().toISOString().slice(0,10); }
   ["cName","cAddr"].forEach(id=>{ const el=modal.querySelector("#"+id); if(el){ el.addEventListener("input",()=>setErr(el,"")); } });
@@ -3050,6 +3072,150 @@ function validate(only){
   if(first) first.focus(); return !first;
 }
 const _cm=closeModal; closeModal=function(){ _cm(); if(lastFocus&&lastFocus.focus){ try{lastFocus.focus();}catch(e){} } lastFocus=null; };
+/* ================= FIBO · INTENT ENGINE (gifts, occasions, recipients, budget) ================= */
+const R=(name,tags,cols,why,w,f,s,g,l)=>({name,tags,cols,why,w,f,s,g,l});
+const K="wrap-natural-kraft",V="wrap-ivory-linen",S="wrap-charcoal-slate";
+const OCC=[
+ {id:"birthday",label:"Birthday",re:/birthday|b-?day|turning \d+/,sig:"Birthdays are about joy, so I lean on bright, happy colours.",cards:["Happy birthday! Wishing you a year as bright as these flowers.","Another year, another reason to celebrate you."],
+  recs:[R("Sunshine",["bright","fun","warm"],["yellow","orange"],"Warm yellows and oranges say celebrate.",K,"rosa-golden-yellow*2,lily-asiatic-orange","gerbera-sunshine*2,alstroemeria-peach,ranunculus-peach-pink","leaf-glossy-green*2,eucalyptus-sprig","solidago-golden*2,gypsophila-sprig-aerial"),
+   R("Pink party",["soft","sweet"],["pink"],"Sweet pinks feel playful and affectionate.",V,"rosa-blush-garden*2,dahlia-deep-magenta,rosa-warm-cream","ranunculus-soft-pink*2,carnation-white,eustoma-pale-peach","eucalyptus-silver-dollar,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial"),
+   R("Bold & fun",["bold","bright"],["orange","purple"],"Saturated colours for someone who loves a statement.",S,"lily-asiatic-orange,dahlia-deep-magenta,rosa-golden-yellow","gerbera-sunshine,eustoma-deep-violet,statice-purple,cosmos-chocolate","ruscus-italian*2,leaf-glossy-green","solidago-golden")]},
+ {id:"romance",label:"Romance / anniversary",re:/romanc|love|anniversar|date night|propos|marry me/,sig:"Red roses are the classic language of love; softer blooms say tenderness.",cards:["Still choosing you, every day.","Happy anniversary. You make every year better."],
+  recs:[R("Classic red",["romantic","bold"],["red"],"Deep red roses are the timeless way to say I love you.",S,"rosa-deep-red*4,dahlia-burgundy-hero","carnation-red*2,hypericum-red,dahlia-burgundy","ruscus-italian*2,eucalyptus-seeded,asparagus-plumosa-aerial","gypsophila-sprig-aerial"),
+   R("Blush romance",["romantic","soft","elegant"],["pink","white"],"Soft blush and cream feel tender and heartfelt.",V,"rosa-blush-garden*2,paeonia-soft-white,rosa-warm-cream,dahlia-ivory","ranunculus-soft-pink*2,ranunculus-vanilla","eucalyptus-silver-dollar,olea-olive,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial"),
+   R("Velvet passion",["romantic","bold","elegant"],["red","purple"],"Deep burgundy and plum for something dramatic.",S,"dahlia-burgundy-hero,dahlia-deep-magenta,rosa-deep-red*2,zantedeschia-aubergine","cosmos-chocolate,eustoma-deep-violet,hypericum-red","eucalyptus-seeded,ruscus-italian,asparagus-plumosa-aerial","gypsophila-sprig-aerial")]},
+ {id:"valentine",label:"Valentine's Day",re:/valentine/,alias:"romance",sig:"Valentine's is the day for red roses. I've kept the best romantic options.",cards:["Be mine, today and always.","Roses are red. You already know the rest."]},
+ {id:"apology",label:"Saying sorry",re:/sorry|apolog|forgive|make up|my bad|peace offering|amends/,sig:"An apology bouquet should feel sincere and calm, never showy. White and olive mean a fresh start.",cards:["I'm sorry. You matter more to me than being right.","I was wrong, and I'd like to make it right."],
+  recs:[R("Peace offering",["soft","elegant"],["white"],"White roses and olive branches are a classic sign of a fresh start.",V,"rosa-pure-white*2,hydrangea-white-head,rosa-warm-cream","carnation-white*2,ranunculus-vanilla","olea-olive*2,eucalyptus-silver-dollar","gypsophila-sprig-aerial*2"),
+   R("Gentle blush",["soft","sweet","romantic"],["pink"],"Soft pinks are warm without being over the top.",V,"rosa-blush-garden*2,paeonia-soft-white,rosa-warm-cream","ranunculus-soft-pink*2,carnation-white","olea-olive,eucalyptus-silver-dollar","waxflower-blush*2"),
+   R("Warm sincerity",["warm","soft"],["peach"],"Peach and cream feel warm and forgiving.",K,"rosa-warm-cream*2,rosa-caramel","alstroemeria-peach*2,eustoma-pale-peach,ranunculus-peach-pink","olea-olive,eucalyptus-seeded","solidago-golden,gypsophila-sprig-aerial")]},
+ {id:"thanks",label:"Thank you",re:/thank|grateful|appreciat|gratitude/,sig:"Hydrangeas traditionally stand for heartfelt gratitude. I pick fresh, friendly bouquets.",cards:["Thank you. It meant more than you know.","With gratitude, for everything you do."],
+  recs:[R("Heartfelt hydrangea",["elegant","soft"],["blue","white"],"Hydrangeas are the flower of heartfelt thanks.",V,"hydrangea-white-head,hydrangea-blue-head,dahlia-ivory","delphinium-azure,tweedia-sky-blue,carnation-white,ranunculus-vanilla","eucalyptus-silver-dollar*2,olea-olive","gypsophila-sprig-aerial"),
+   R("Peach thank-you",["warm","soft","sweet"],["peach"],"Peach tones feel appreciative and kind.",K,"rosa-warm-cream*2,rosa-caramel,dahlia-ivory","alstroemeria-peach*2,ranunculus-peach-pink,eustoma-pale-peach","eucalyptus-seeded,olea-olive,leaf-glossy-green","waxflower-blush,gypsophila-sprig-aerial"),
+   R("Cheerful yellow",["bright","fun"],["yellow"],"Sunny yellow brightens their day.",K,"rosa-golden-yellow*3,lily-asiatic-orange","gerbera-sunshine*2,alstroemeria-peach","leaf-glossy-green,eucalyptus-sprig","solidago-golden*2")]},
+ {id:"congrats",label:"Congratulations",re:/congrat|promot|graduat|new job|achiev|well done|proud|success|exam|retire/,sig:"Celebrate the win. Bold, upbeat colours for good news, refined whites for formal success.",cards:["Congratulations! You earned every bit of this.","So proud of you. Here's to what's next."],
+  recs:[R("Bold celebration",["bold","bright","fun"],["orange","yellow"],"Orange lilies and yellow roses are full of energy and confidence.",K,"lily-asiatic-orange*2,rosa-golden-yellow*2","gerbera-sunshine*2,alstroemeria-peach,hypericum-red","leaf-glossy-green*2,eucalyptus-sprig","solidago-golden*2"),
+   R("Elegant success",["elegant"],["white"],"Crisp whites and greens look polished and professional.",V,"lily-oriental-white*2,hydrangea-white-head,rosa-pure-white,dahlia-ivory","santini-white*2,carnation-white","eucalyptus-silver-dollar,olea-olive,ruscus-italian","gypsophila-sprig-aerial"),
+   R("Royal pride",["bold","elegant"],["purple"],"Rich purples feel regal and proud.",S,"vanda-amethyst,dahlia-deep-magenta,zantedeschia-aubergine","eustoma-deep-violet*2,statice-purple,delphinium-indigo","asparagus-plumosa-aerial,eucalyptus-seeded,ruscus-italian","gypsophila-sprig-aerial")]},
+ {id:"getwell",label:"Get well soon",re:/get well|recover|sick|unwell|hospital|feel better|surgery/,sig:"Cheerful and calming. I keep strongly scented lilies out, since many people find them heavy in a sickroom.",cards:["Thinking of you and wishing you a quick recovery.","Get well soon. Rest up, we're all rooting for you."],
+  recs:[R("Sunny recovery",["bright","soft","warm"],["yellow"],"Sunny yellow lifts the mood.",K,"rosa-golden-yellow*2,dahlia-ivory","gerbera-sunshine*2,alstroemeria-peach,ranunculus-vanilla","eucalyptus-sprig*2,leaf-glossy-green","solidago-golden,gypsophila-sprig-aerial"),
+   R("Calm & fresh",["soft","elegant"],["blue","white"],"Cool blues and eucalyptus feel calming, and eucalyptus is linked with healing.",V,"hydrangea-blue-head,hydrangea-white-head","delphinium-azure,tweedia-sky-blue,carnation-white","eucalyptus-silver-dollar*2,olea-olive","gypsophila-sprig-aerial*2"),
+   R("Soft & gentle",["soft","sweet","warm"],["pink","peach"],"Gentle pinks and peach, comforting and easy on the eye.",V,"rosa-blush-garden*2,rosa-warm-cream","ranunculus-soft-pink*2,alstroemeria-peach,eustoma-pale-peach","eucalyptus-silver-dollar,asparagus-plumosa-aerial","waxflower-blush*2")]},
+ {id:"sympathy",label:"Sympathy",re:/sympath|condol|funeral|passed away|died|death|memorial|bereave|grief|loss of/,sig:"White flowers are traditionally used for sympathy. I keep it quiet, gentle and respectful.",cards:["With deepest sympathy. Thinking of you and your family.","May happy memories bring you comfort."],
+  recs:[R("Peaceful white",["elegant","soft"],["white"],"White lilies and roses stand for peace and remembrance.",V,"lily-oriental-white*2,rosa-pure-white*2,hydrangea-white-head","carnation-white*2,santini-white,ranunculus-vanilla","eucalyptus-silver-dollar,olea-olive,asparagus-plumosa-aerial","gypsophila-sprig-aerial*2"),
+   R("Remembrance",["soft","elegant"],["white","purple"],"A touch of lavender statice, which means remembrance.",V,"rosa-pure-white*2,dahlia-ivory,paeonia-soft-white","statice-purple*2,carnation-white","olea-olive,eucalyptus-silver-dollar","gypsophila-sprig-aerial"),
+   R("Gentle tribute",["soft","sweet"],["pink","white"],"Soft blush and white, tender without being bright.",V,"rosa-blush-garden,rosa-pure-white*2,paeonia-soft-white","ranunculus-soft-pink,carnation-white*2","eucalyptus-silver-dollar,olea-olive","waxflower-blush,gypsophila-sprig-aerial")]},
+ {id:"newbaby",label:"New baby",re:/baby|newborn|born|christening|baptis|shower|naming/,sig:"Soft, light and gentle for new beginnings.",cards:["Welcome to the world, little one!","Congratulations on your beautiful new arrival."],
+  recs:[R("Soft blush",["soft","sweet"],["pink"],"Delicate pinks for a new little girl or any gentle welcome.",V,"rosa-blush-garden*2,paeonia-soft-white,dahlia-ivory","ranunculus-soft-pink*2,carnation-white","eucalyptus-silver-dollar,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial"),
+   R("Little blue",["soft","elegant"],["blue"],"Cool blue and white for a new little boy.",V,"hydrangea-blue-head,hydrangea-white-head,dahlia-ivory","delphinium-azure,tweedia-sky-blue,centaurea-cornflower-blue","eucalyptus-silver-dollar,olea-olive","gypsophila-sprig-aerial*2"),
+   R("Cream & peach",["soft","warm"],["peach","white"],"A neutral, welcoming mix that suits any baby.",K,"rosa-warm-cream*2,dahlia-ivory","alstroemeria-peach,ranunculus-vanilla*2,eustoma-pale-peach","eucalyptus-sprig,olea-olive","gypsophila-sprig-aerial,waxflower-blush")]},
+ {id:"wedding",label:"Wedding / engagement",re:/wedding|bride|bridal|engag|bridesmaid|vow/,sig:"Weddings call for timeless white and soft romantic shades.",cards:["Wishing you a lifetime of love and happiness.","Congratulations on your engagement!"],
+  recs:[R("Pure white",["elegant","romantic"],["white"],"Classic all-white, a timeless bridal look.",V,"hydrangea-white-head,paeonia-soft-white,rosa-pure-white*2,dahlia-ivory","carnation-white,ranunculus-vanilla*2","eucalyptus-silver-dollar,olea-olive,asparagus-plumosa-aerial","gypsophila-sprig-aerial*2"),
+   R("Garden bridal",["romantic","soft","elegant"],["white","pink"],"Cream and blush roses for a natural garden feel.",V,"rosa-warm-cream*2,rosa-blush-garden*2,paeonia-soft-white","ranunculus-soft-pink,ranunculus-vanilla,eustoma-pale-peach","olea-olive*2,eucalyptus-silver-dollar","waxflower-blush,gypsophila-sprig-aerial"),
+   R("Romantic blush",["romantic","sweet","soft"],["pink"],"Soft blush for a romantic bride.",V,"rosa-blush-garden*3,dahlia-ivory","ranunculus-soft-pink*2,carnation-white","eucalyptus-silver-dollar,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial")]},
+ {id:"mother",label:"Mother's Day",re:/mother'?s day|mothers day|mum'?s day|mom'?s day/,sig:"Mother's Day is about warmth and appreciation, so soft, generous bouquets.",cards:["Happy Mother's Day. Thank you for everything.","To the best mum: you are loved more than words can say."],
+  recs:[R("Sweet pink",["soft","sweet","warm"],["pink"],"Soft pinks are the classic Mother's Day choice.",V,"rosa-blush-garden*2,paeonia-soft-white,rosa-warm-cream","ranunculus-soft-pink*2,carnation-white,alstroemeria-peach","eucalyptus-silver-dollar,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial"),
+   R("Peach warmth",["warm","soft"],["peach"],"Warm peach and cream feel like a hug.",K,"rosa-warm-cream*2,rosa-caramel,dahlia-ivory","alstroemeria-peach*2,ranunculus-peach-pink,eustoma-pale-peach","olea-olive,eucalyptus-seeded","solidago-golden,gypsophila-sprig-aerial"),
+   R("Garden mix",["bright","warm","fun"],["yellow","pink"],"A cheerful mix, like a flower garden.",K,"rosa-blush-garden,rosa-golden-yellow,lily-asiatic-orange,dahlia-ivory","ranunculus-soft-pink,alstroemeria-peach,gerbera-sunshine,eustoma-pale-peach","leaf-glossy-green,eucalyptus-sprig","solidago-golden,gypsophila-sprig-aerial")]},
+ {id:"justbecause",label:"Just because",re:/just because|thinking of you|miss you|no reason|cheer (you )?up|brighten|random/,sig:"No reason needed. The best flowers are unexpected, so I keep it light and happy.",cards:["Just because. You crossed my mind.","Thinking of you. Hope your day is lovely."],
+  recs:[R("Little joy",["bright","fun","sweet"],["yellow","pink"],"Cheerful and unfussy, a small happy surprise.",K,"rosa-golden-yellow*2,rosa-blush-garden","gerbera-sunshine,ranunculus-soft-pink,alstroemeria-peach","leaf-glossy-green,eucalyptus-sprig","solidago-golden,gypsophila-sprig-aerial"),
+   R("Soft hello",["soft","warm","elegant"],["white","peach"],"Gentle, calm and pretty.",V,"rosa-warm-cream*2,dahlia-ivory","ranunculus-vanilla,alstroemeria-peach,carnation-white","olea-olive,eucalyptus-silver-dollar","gypsophila-sprig-aerial,waxflower-blush"),
+   R("Something different",["bold","fun"],["purple","blue"],"Unusual colours for someone who likes the unexpected.",S,"vanda-amethyst,dahlia-deep-magenta,hydrangea-blue-head","eustoma-deep-violet,delphinium-indigo,statice-purple","asparagus-plumosa-aerial,eucalyptus-seeded","gypsophila-sprig-aerial")]},
+ {id:"housewarming",label:"New home",re:/housewarm|new (home|house|place|flat|apartment)|moving in/,sig:"Fresh and natural to welcome a new space.",cards:["Congratulations on the new home!","Wishing you happy memories in your new place."],
+  recs:[R("Fresh & green",["elegant","soft"],["green","white"],"Greens and whites make any new room feel fresh.",V,"hydrangea-white-head,rosa-warm-cream,dahlia-ivory","chrysanthemum-apple-green*2,helleborus-leaf-green,ranunculus-vanilla","olea-olive,eucalyptus-silver-dollar*2,leaf-glossy-green","gypsophila-sprig-aerial"),
+   R("Warm welcome",["warm","bright"],["yellow","peach"],"Warm tones make a space feel like home.",K,"rosa-golden-yellow,rosa-caramel,lily-asiatic-orange","gerbera-sunshine,alstroemeria-peach*2,ranunculus-peach-pink","eucalyptus-seeded,olea-olive,leaf-glossy-green","solidago-golden*2")]},
+ {id:"festive",label:"Christmas / festive",re:/christmas|xmas|festive|holiday|new year/,sig:"Festive season: deep reds with greenery, or snowy whites.",cards:["Merry Christmas! Wishing you joy and peace.","Happy holidays and a bright new year."],
+  recs:[R("Festive red & green",["festive","bold","romantic"],["red","green"],"Red blooms with rich greens feel like the holidays.",S,"rosa-deep-red*3,dahlia-burgundy","carnation-red*2,hypericum-red*2,carnation-white","eucalyptus-seeded*2,ruscus-italian*2,olea-olive","gypsophila-sprig-aerial"),
+   R("Winter white",["elegant","soft"],["white"],"Snowy whites with silver-green leaves.",V,"hydrangea-white-head,rosa-pure-white*2,dahlia-ivory","carnation-white*2,santini-white","eucalyptus-silver-dollar*2,olea-olive,asparagus-plumosa-aerial","gypsophila-sprig-aerial*2"),
+   R("Golden glow",["warm","bold"],["yellow","orange"],"Warm golds and oranges for a cosy celebration.",K,"rosa-golden-yellow*2,lily-asiatic-orange,rosa-caramel","gerbera-sunshine,hypericum-red,ranunculus-peach-pink","eucalyptus-seeded,ruscus-italian,olea-olive","solidago-golden*2")]}
+];
+OCC.forEach(o=>{ if(o.alias) o.recs=OCC.find(x=>x.id===o.alias).recs; });
+const OCCBY={}; OCC.forEach(o=>OCCBY[o.id]=o);
+/* order matters for free-text matching: specific before general */
+const OCC_ORDER=["sympathy","apology","getwell","newbaby","wedding","mother","valentine","romance","housewarming","festive","congrats","thanks","birthday","justbecause"];
+const WHO=[
+ {id:"partner",label:"Partner",re:/wife|husband|girlfriend|boyfriend|partner|fianc|spouse|crush|lover/,pref:["romantic","bold","elegant"],avoid:[],note:"For a partner I favour the more romantic designs."},
+ {id:"mum",label:"Mum",re:/\bmum\b|\bmom\b|mother|mama|mummy/,pref:["soft","warm","sweet"],avoid:[],note:"For your mum I picked warm, soft and generous styles."},
+ {id:"friend",label:"Friend",re:/friend|bestie|sister|cousin/,pref:["bright","fun"],avoid:[],note:"For a friend I lean towards bright, fun styles."},
+ {id:"work",label:"Colleague / boss",re:/boss|colleague|co-?worker|client|manager|teacher|office|customer|\bwork\b/,pref:["elegant"],avoid:["romantic","sweet"],note:"For work I kept it refined and not too personal."},
+ {id:"dad",label:"Dad / him",re:/\bdad\b|father|brother|\bhim\b|\bhe\b|grandpa/,pref:["bold","elegant"],avoid:["sweet","romantic"],note:"For him I steered towards bolder, less sugary styles."},
+ {id:"elder",label:"Grandparent",re:/grandma|granny|nana|grandmother|elder|aunt/,pref:["soft","elegant","warm"],avoid:["bold"],note:"For an elder I chose soft, classic, easy-on-the-eye styles."},
+ {id:"self",label:"Myself",re:/myself|treat me|for me\b|\bme\b/,pref:["bright","fun","warm"],avoid:[],note:"A treat for you, so I picked the happiest ones."}
+];
+const BUDGETS=[[0,"Any"],[1500,"Under 1,500"],[3000,"Under 3,000"],[5000,"Under 5,000"]];
+let intent={occ:null,who:null,budget:0}, pendingCard="";
+
+function expandIds(s){ const out=[]; s.split(",").forEach(t=>{ const [id,n]=t.split("*"); for(let i=0;i<(+n||1);i++) out.push(id); }); return out; }
+function hashStr(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function buildRecipe(o,rec,budget){
+  const L={f:expandIds(rec.f),s:expandIds(rec.s),g:expandIds(rec.g),l:expandIds(rec.l)};
+  const ok=id=>BYID[id]&&BYID[id].active;
+  for(const k in L) L[k]=L[k].filter(ok);
+  const price=()=>[rec.w,...L.f,...L.s,...L.g,...L.l].reduce((a,id)=>a+(BYID[id]?BYID[id].baseline_price_kes:0),0);
+  const min={f:2,s:1,g:1,l:0}; let fits=true;
+  if(budget){ const order=["l","g","s","f"]; let guard=60;
+    while(price()>budget&&guard--){ let cut=false; for(const k of order){ if(L[k].length>min[k]){ L[k].pop(); cut=true; break; } } if(!cut){ fits=false; break; } } }
+  const rand=rng(hashStr(o.id+rec.name)); let u=1;
+  const mk=id=>{ const inv=BYID[id]; return inv?{uid:u++,sku:inv.sku,x:500,y:500,rot:0,scale:1,flip:rand()<.5,z:u}:null; };
+  const out=[]; const w=mk(rec.w); if(w) out.push(w);
+  const map={g:"foliage",s:"secondary",f:"focal",l:"filler"};
+  for(const k of ["g","s","f","l"]) out.push(...placeOnRing(L[k].map(mk).filter(Boolean),map[k],rand));
+  fitWrap(out);
+  return {items:out,price:price(),fits,n:out.length};
+}
+function rankRecipes(o){
+  const who=WHO.find(w=>w.id===intent.who);
+  const sc=r=>{ let s=0; if(who){ who.pref.forEach(t=>{ if(r.tags.includes(t)) s+=2; }); who.avoid.forEach(t=>{ if(r.tags.includes(t)) s-=3; }); } if(intent.col&&r.cols.includes(intent.col)) s+=2; return s; };
+  return o.recs.map((r,i)=>({r,i,s:sc(r)})).sort((a,b)=>b.s-a.s||a.i-b.i);
+}
+const recCache={}; function recBuild(o,r,b){ const k=o.id+"|"+r.name+"|"+b+"|"+INV.length; return recCache[k]||(recCache[k]=buildRecipe(o,r,b)); }
+
+function intentHTML(){
+  const I=intent, who=WHO.find(w=>w.id===I.who);
+  const whoRow=`<div class="lab">Who is it for?</div><div class="chips">${WHO.map(w=>`<button class="chip${I.who===w.id?" on":""}" data-who="${w.id}" aria-pressed="${I.who===w.id}">${esc(w.label)}</button>`).join("")}</div>`;
+  if(!I.occ) return `<div class="intent"><div class="ih"><b>Gifting? Tell Fibo why.</b><span>Pick an occasion and I'll design bouquets that say the right thing.</span></div><div class="chips">${OCC.map(o=>`<button class="chip" data-occ="${o.id}">${esc(o.label)}</button>`).join("")}</div>${whoRow}<div class="tips" style="margin-top:8px">Or type it below, e.g. “an apology for my wife, under 3000”.</div></div>`;
+  const o=OCCBY[I.occ], ranked=rankRecipes(o);
+  let note=who?who.note:""; if(who&&who.id==="work"&&/romance|valentine/.test(o.id)) note="A romantic bouquet can be a lot for a colleague, so these are the most refined options.";
+  const cards=ranked.map(({r,s},k)=>{ const b=recBuild(o,r,I.budget);
+    return `<button class="rec" data-rec="${o.recs.indexOf(r)}"><canvas width="168" height="168" data-k="${k}"></canvas><div class="rt"><b>${esc(r.name)}</b>${k===0&&(who||I.col)&&s>0?'<span class="badge">Best match</span>':""}<p>${esc(r.why)}</p><div class="rp">~${fmt(b.price)} · ${b.n} items${I.budget&&!b.fits?" · closest to your budget":""}</div></div></button>`; }).join("");
+  return `<div class="intent"><div class="ih"><b>${esc(o.label)}</b><button class="lnk" data-clearint>Change</button></div><div class="sig">${esc(o.sig)}</div>${whoRow}<div class="lab">Budget</div><div class="chips">${BUDGETS.map(([v,l])=>`<button class="chip${I.budget===v?" on":""}" data-bud="${v}" aria-pressed="${I.budget===v}">${l}</button>`).join("")}</div>${note?`<div class="note">${esc(note)}</div>`:""}<div class="recs">${cards}</div><div class="lab">Card message ideas · tap to save for checkout</div><div class="chips cardmsg">${o.cards.map((c,i)=>`<button class="chip wide${pendingCard===c?" on":""}" data-card="${i}">${esc(c)}</button>`).join("")}</div></div>`;
+}
+function bindIntent(box){
+  const root=box.querySelector(".intent"); if(!root) return; const o=intent.occ?OCCBY[intent.occ]:null;
+  root.querySelectorAll("[data-occ]").forEach(b=>b.onclick=()=>{ intent.occ=b.dataset.occ; pendingCard=""; refresh(false); });
+  root.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{ intent.who=intent.who===b.dataset.who?null:b.dataset.who; refresh(false); });
+  root.querySelectorAll("[data-bud]").forEach(b=>b.onclick=()=>{ intent.budget=+b.dataset.bud; refresh(false); });
+  const cl=root.querySelector("[data-clearint]"); if(cl) cl.onclick=()=>{ intent={occ:null,who:null,budget:0}; pendingCard=""; refresh(false); };
+  if(!o) return;
+  root.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{ const c=o.cards[+b.dataset.card]; pendingCard=pendingCard===c?"":c; refresh(false); toast(pendingCard?"Card message saved. It will be filled in at checkout":"Card message removed"); });
+  const ranked=rankRecipes(o);
+  root.querySelectorAll(".rec").forEach(btn=>{ const rec=o.recs[+btn.dataset.rec], b=recBuild(o,rec,intent.budget), c=btn.querySelector("canvas");
+    render(c.getContext("2d"),168,"hd",false,b.items);
+    btn.onclick=()=>applyRecipe(o,rec); });
+}
+function applyRecipe(o,rec){
+  const b=buildRecipe(o,rec,intent.budget);
+  items=b.items.map(i=>(i.uid=uidN++,i.z=uidN,i)); sel=null; commit("Fibo: "+o.label+" · "+rec.name);
+  toast("Loaded “"+rec.name+"”. Swap any stem to make it yours","Undo",undo);
+}
+/* free-text understanding */
+function parseIntent(t){
+  let occ=null; for(const id of OCC_ORDER){ if(OCCBY[id].re.test(t)){ occ=id; break; } }
+  let who=null; for(const w of WHO){ if(w.re.test(t)){ who=w.id; break; } }
+  if(occ==="mother"&&!who) who="mum";
+  let budget=0; const m=t.match(/(?:kes|ksh\.?|under|below|budget(?: of)?|max|up to|within|less than)\s*(\d[\d,]*)\s*(k)?/)||t.match(/(\d[\d,]*)\s*(k)?\s*(?:kes|ksh|bob)\b/);
+  if(m){ let v=parseInt(m[1].replace(/,/g,""),10); if(m[2]) v*=1000; if(v>=500) budget=v; }
+  let col=null; for(const w of Object.keys(COLOUR_WORDS)){ if(new RegExp("\\b"+w).test(t)){ col=COLOUR_WORDS[w]; break; } }
+  if(col==="blush"||col==="rose") col="pink"; if(col==="peach") col="peach";
+  return {occ,who,budget,col};
+}
+function intentFromText(t){
+  const p=parseIntent(t); if(!p.occ&&!p.who) return false;
+  const fresh=p.occ&&p.occ!==intent.occ; intent={occ:p.occ||intent.occ,who:p.who||(fresh?null:intent.who),budget:p.budget||(fresh?0:intent.budget),col:p.col||null};
+  const o=intent.occ?OCCBY[intent.occ]:null, w=WHO.find(x=>x.id===intent.who);
+  askReply={text:o?`A ${o.label.toLowerCase()} bouquet${w?" for "+w.label.toLowerCase():""}${intent.budget?", up to "+fmt(intent.budget):""}. Here are three ideas, tap one to use it.`:`Lovely. What's the occasion? Pick one above and I'll design for ${w?w.label.toLowerCase():"them"}.`,picks:[],actions:[]};
+  showTab("ai"); refresh(false); const pn=$("#p-ai"); if(pn) pn.scrollTop=0; return true;
+}
 /* ================= ORDERS LOG ================= */
 $("#ordersBtn").onclick=()=>{
   const a=JSON.parse(localStorage.getItem("fibofleurs_orders")||"[]");
