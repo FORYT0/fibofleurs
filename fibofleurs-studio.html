@@ -1,0 +1,2253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FiboFLEURS Studio</title>
+<style>
+:root{--ink:#171717;--muted:#737373;--line:#e5e5e5;--bg:#fafafa;--card:#fff;--accent:#b13f5a;--accent-d:#962f49;--accent-soft:#fbeef1;--green:#2f6b4f;--warn:#a65a14;--r:12px;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+header{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:21px;letter-spacing:.2px;margin-right:6px}
+.brand b{color:var(--accent)}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 9px;border-radius:99px;background:#fff}
+header .sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;transition:.12s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){border-color:#d0d0d0;background:#f6f6f6}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.btn.primary:hover:not(:disabled){background:#333;border-color:#333}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.accent:hover:not(:disabled){background:var(--accent-d);border-color:var(--accent-d)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:7px}
+kbd{font:11px ui-monospace,Consolas,monospace;background:#f1f1f1;border:1px solid #e2e2e2;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#666}
+main{flex:1;min-height:0;display:grid;grid-template-columns:272px minmax(0,1fr) 372px}
+aside{background:#fff;display:flex;flex-direction:column;min-height:0}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+.pad{padding:12px 14px}
+input[type=search],input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;padding:3px 10px;border-radius:99px;font-size:12px}
+.chip:hover{border-color:#ccc}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#palette{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 14px 16px;align-content:start}
+.tile{border:1px solid var(--line);border-radius:10px;background:#fafafa;padding:6px 4px 5px;text-align:center;cursor:grab;transition:.12s}
+.tile:hover{border-color:var(--accent);background:#fff;transform:translateY(-1px);box-shadow:var(--sh)}
+.tile:active{cursor:grabbing}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
+.tile .n{font-size:10.5px;line-height:1.2;margin-top:2px;min-height:25px}
+.tile .p{font-size:10.5px;color:var(--muted)}
+#stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 14px 12px;gap:8px;background:var(--bg)}
+#toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
+#canvasWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#cvBox{position:relative;height:100%;aspect-ratio:1;max-width:100%;max-height:100%}
+#cv{background:#efe6da;border-radius:16px;box-shadow:var(--sh);touch-action:none;width:100%;height:100%;display:block;transition:box-shadow .15s}
+#cvBox.dropping #cv{box-shadow:0 0 0 3px var(--accent),var(--sh)}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#8a7b6b;pointer-events:none;gap:6px;padding:20px}
+#empty .big{font-family:Georgia,serif;font-size:24px;color:#5d4e3f}
+#empty .ring{width:150px;height:150px;border:2px dashed #cdbba5;border-radius:50%;margin-bottom:10px}
+#trash{position:absolute;right:12px;top:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;color:var(--muted);opacity:0;transition:.15s;pointer-events:none}
+#trash.on{opacity:1}
+#trash.hot{background:#c0392b;color:#fff;border-color:#c0392b}
+#strip{flex:none}
+#strip h3{margin:0 0 6px}
+#thumbs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}
+.th{flex:none;width:104px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:5px;text-align:center;transition:.12s}
+.th:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--sh)}
+.th canvas{width:92px;height:92px;border-radius:8px;display:block}
+.th span{display:block;font-size:11.5px;margin-top:4px;font-weight:600}
+.th small{color:var(--muted);font-size:10.5px}
+h3{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600}
+/* right panel */
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;flex:none}
+.tab{border:0;background:none;padding:12px 12px 10px;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .ct{background:#f0f0f0;border-radius:99px;font-size:10.5px;padding:0 6px;margin-left:4px}
+.panel{flex:1;overflow:auto;padding:14px;display:none}
+.panel.on{display:block}
+.steps{display:flex;gap:4px;margin-bottom:14px}
+.stp{flex:1;text-align:center;font-size:10.5px;color:var(--muted)}
+.stp i{display:block;height:4px;border-radius:99px;background:#eee;margin-bottom:4px}
+.stp.done i{background:var(--green)}
+.stp.now i{background:var(--accent)}
+.stp.now{color:var(--ink);font-weight:600}
+.msg{display:flex;gap:10px;margin-bottom:12px}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.bub{background:#f5f5f5;border-radius:4px 14px 14px 14px;padding:10px 12px;flex:1;min-width:0}
+.bub b{display:block;margin-bottom:2px}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}
+.pk{border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 2px;text-align:center;font-size:10px;line-height:1.15}
+.pk:hover{border-color:var(--accent);box-shadow:var(--sh)}
+.pk img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ask{display:flex;gap:6px;margin-top:6px}
+.tips{font-size:12px;color:var(--muted);margin-top:10px}
+.line{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.line img{width:36px;height:36px;object-fit:contain}
+.line .nm{flex:1;min-width:0}
+.line .nm small{display:block;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:6px;line-height:1}
+.qty button:hover{border-color:#bbb}
+.qty span{min-width:18px;text-align:center;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.hist li:hover{background:#f6f6f6}
+.hist li.cur{background:var(--accent-soft);border-color:#f0cfd7;font-weight:600}
+.hist li.fut{opacity:.45}
+.hist li .no{flex:none;width:22px;height:22px;border-radius:50%;background:#eee;font-size:11px;display:flex;align-items:center;justify-content:center;color:#666}
+.hist li.cur .no{background:var(--accent);color:#fff}
+.foot{padding:12px 14px;border-top:1px solid var(--line);flex:none}
+.foot .row{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600}
+#banner{display:none;margin:8px 14px 0;padding:10px 12px;border:1px solid #e9b27a;background:#fff4e6;color:#7a4410;border-radius:9px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#171717;color:#fff;padding:9px 14px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;display:flex;gap:12px;align-items:center}
+#toast.on{opacity:1;pointer-events:auto}
+#toast button{background:none;border:0;color:#ffb3c4;font-weight:600;padding:0}
+#modalBg{position:fixed;inset:0;background:rgba(20,20,20,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal{background:#fff;border-radius:16px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+body.embed #ordersBtn,body.embed .tag{display:none}
+body.locked #ordersBtn{display:none}
+/* modal */
+#modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+#modal .hd h2{margin:0;font-size:18px;font-family:Georgia,serif;flex:1}
+#modal .bd{padding:16px 20px;overflow:auto}
+#modal .ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted)}
+.shop{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.shop:hover{border-color:var(--accent)}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:18px;flex:none}
+.shop .info{flex:1;min-width:0}
+.shop .info b{display:block}
+.shop .info span{color:var(--muted);font-size:12px}
+.price{font-size:18px;font-weight:700;white-space:nowrap;text-align:right}
+.price small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.badge{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:99px;background:#e5f3ea;color:var(--green);margin-left:6px;font-weight:600}
+.badge.demo{background:#f3ecdf;color:var(--warn)}
+.na{opacity:.6;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+details{margin-top:6px}
+details table{width:100%;font-size:12px;border-collapse:collapse;margin-top:6px}
+details td{padding:2px 0}
+details td:last-child{text-align:right}
+.kv{background:#faf7f2;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;padding:2px 0}
+pre{background:#1f1b18;color:#e9e1d8;padding:12px;border-radius:10px;max-height:260px;overflow:auto;font-size:11.5px}
+table.orders{width:100%;border-collapse:collapse;font-size:12.5px}
+table.orders th,table.orders td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.orders td.r,table.orders th.r{text-align:right}
+@media (max-width:1050px){
+ body{overflow:auto}
+ main{display:block}
+ #left{border-right:0;border-bottom:1px solid var(--line)}
+ #palette{max-height:240px;grid-template-columns:repeat(5,1fr)}
+ #cvBox{height:auto;width:100%}
+ #stage{height:auto}
+ #right{border-left:0;border-top:1px solid var(--line)}
+ .panel{max-height:420px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Fibo<b>FLEURS</b></div>
+  <span class="tag">Free bouquet studio · aerial view</span>
+  <div class="sp"></div>
+  <button class="btn" id="hUndo" title="Undo (Ctrl+Z)">↶ Undo</button>
+  <button class="btn" id="hRedo" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
+  <button class="btn" id="ordersBtn">Orders log</button>
+</header>
+<div id="banner"></div>
+<main>
+  <aside id="left">
+    <div class="pad">
+      <input type="search" id="q" placeholder="Search stems…">
+      <div class="chips" id="roleChips"></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:10px">Drag a stem onto the bouquet, or click to add it.</div>
+    </div>
+    <div id="palette"></div>
+  </aside>
+
+  <section id="stage">
+    <div id="toolbar">
+      <button class="btn sm" id="bRotL" title="[">⟲ 15°</button>
+      <button class="btn sm" id="bRotR" title="]">⟳ 15°</button>
+      <button class="btn sm" id="bSmall" title="-">Smaller</button>
+      <button class="btn sm" id="bBig" title="+">Bigger</button>
+      <button class="btn sm" id="bFlip">Flip</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="bBack">Send back</button>
+      <button class="btn sm" id="bFwd">Bring forward</button>
+      <button class="btn sm" id="bDup" title="Ctrl+D">Duplicate</button>
+      <button class="btn sm" id="bDel" title="Delete">Remove</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="bArrange">Auto-arrange</button>
+      <button class="btn sm" id="bClear">Clear</button>
+      <button class="btn sm" id="bPng">Save picture</button>
+    </div>
+    <div id="canvasWrap">
+      <div id="cvBox">
+        <canvas id="cv" width="1000" height="1000"></canvas>
+        <div id="empty"><div class="ring"></div><div class="big">Start your bouquet</div><div>Drag a stem here, pick a suggestion below, or ask Fibo →</div></div>
+        <div id="trash">Drag off the table to remove</div>
+      </div>
+    </div>
+    <div id="strip"><h3>Suggested bouquets · click one to use it</h3><div id="thumbs"></div></div>
+  </section>
+
+  <aside id="right">
+    <div class="tabs">
+      <button class="tab on" data-tab="ai">✿ Fibo</button>
+      <button class="tab" data-tab="stems">Bouquet<span class="ct" id="ctStems">0</span></button>
+      <button class="tab" data-tab="hist">History<span class="ct" id="ctHist">0</span></button>
+    </div>
+    <div class="panel on" id="p-ai"></div>
+    <div class="panel" id="p-stems"></div>
+    <div class="panel" id="p-hist"></div>
+    <div class="foot">
+      <div class="row"><span>Estimated stems total</span><span id="estTotal">KES 0</span></div>
+      <button class="btn accent" id="sendBtn" style="width:100%;padding:11px;justify-content:center" disabled>Send to a Florist / Buy this bouquet</button>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Free for you. Shops quote their own price for exactly these stems, then you choose.</div>
+    </div>
+  </aside>
+</main>
+
+<div id="modalBg"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<script type="application/json" id="inventory-data">{
+  "_note": "diameter_mm and baseline_price_kes are PLACEHOLDERS - calibrate against real stems. Items with active=false are hidden from the picker.",
+  "items": [
+    {
+      "sku": "FF-ROS-001",
+      "id": "rosa-blush-garden",
+      "name": "Garden Rose \u00b7 Blush",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 85,
+      "baseline_price_kes": 180,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-blush-garden.webp",
+        "4k": "botanical-assets/4k/rosa-blush-garden.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-002",
+      "id": "rosa-deep-red",
+      "name": "Rose \u00b7 Deep Red",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 70,
+      "baseline_price_kes": 130,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-deep-red.webp",
+        "4k": "botanical-assets/4k/rosa-deep-red.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-003",
+      "id": "rosa-cinnamon",
+      "name": "Rose \u00b7 Cinnamon",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-cinnamon.webp",
+        "4k": "botanical-assets/4k/rosa-cinnamon.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-004",
+      "id": "rosa-caramel",
+      "name": "Rose \u00b7 Caramel",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-caramel.webp",
+        "4k": "botanical-assets/4k/rosa-caramel.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-005",
+      "id": "rosa-warm-cream",
+      "name": "Rose \u00b7 Warm Cream",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-warm-cream.webp",
+        "4k": "botanical-assets/4k/rosa-warm-cream.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-001",
+      "id": "dahlia-burgundy-hero",
+      "name": "Dahlia \u00b7 Burgundy (Hero)",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 120,
+      "baseline_price_kes": 220,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-burgundy-hero.webp",
+        "4k": "botanical-assets/4k/dahlia-burgundy-hero.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-002",
+      "id": "dahlia-burgundy",
+      "name": "Dahlia \u00b7 Burgundy",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 105,
+      "baseline_price_kes": 200,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-burgundy.webp",
+        "4k": "botanical-assets/4k/dahlia-burgundy.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-003",
+      "id": "dahlia-deep-magenta",
+      "name": "Dahlia \u00b7 Deep Magenta",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 105,
+      "baseline_price_kes": 200,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-deep-magenta.webp",
+        "4k": "botanical-assets/4k/dahlia-deep-magenta.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-004",
+      "id": "dahlia-ivory",
+      "name": "Dahlia \u00b7 Ivory",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 105,
+      "baseline_price_kes": 200,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-ivory.webp",
+        "4k": "botanical-assets/4k/dahlia-ivory.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-PAE-001",
+      "id": "paeonia-soft-white",
+      "name": "Peony \u00b7 Soft White",
+      "family": "PAE",
+      "layer_role": "focal",
+      "diameter_mm": 130,
+      "baseline_price_kes": 350,
+      "files": {
+        "hd": "botanical-assets/hd/paeonia-soft-white.webp",
+        "4k": "botanical-assets/4k/paeonia-soft-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HYD-001",
+      "id": "hydrangea-pure-white",
+      "name": "Hydrangea \u00b7 Pure White",
+      "family": "HYD",
+      "layer_role": "focal",
+      "diameter_mm": 150,
+      "baseline_price_kes": 400,
+      "files": {
+        "hd": "botanical-assets/hd/hydrangea-pure-white.webp",
+        "4k": "botanical-assets/4k/hydrangea-pure-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-VAN-001",
+      "id": "vanda-amethyst",
+      "name": "Orchid (Vanda) \u00b7 Amethyst",
+      "family": "VAN",
+      "layer_role": "focal",
+      "diameter_mm": 75,
+      "baseline_price_kes": 250,
+      "files": {
+        "hd": "botanical-assets/hd/vanda-amethyst.webp",
+        "4k": "botanical-assets/4k/vanda-amethyst.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ZAN-001",
+      "id": "zantedeschia-aubergine",
+      "name": "Calla Lily \u00b7 Aubergine",
+      "family": "ZAN",
+      "layer_role": "focal",
+      "diameter_mm": 85,
+      "baseline_price_kes": 160,
+      "files": {
+        "hd": "botanical-assets/hd/zantedeschia-aubergine.webp",
+        "4k": "botanical-assets/4k/zantedeschia-aubergine.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RAN-001",
+      "id": "ranunculus-peach-pink",
+      "name": "Ranunculus \u00b7 Peach Pink",
+      "family": "RAN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/ranunculus-peach-pink.webp",
+        "4k": "botanical-assets/4k/ranunculus-peach-pink.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RAN-002",
+      "id": "ranunculus-soft-pink",
+      "name": "Ranunculus \u00b7 Soft Pink",
+      "family": "RAN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/ranunculus-soft-pink.webp",
+        "4k": "botanical-assets/4k/ranunculus-soft-pink.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RAN-003",
+      "id": "ranunculus-vanilla",
+      "name": "Ranunculus \u00b7 Vanilla",
+      "family": "RAN",
+      "layer_role": "secondary",
+      "diameter_mm": 72,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/ranunculus-vanilla.webp",
+        "4k": "botanical-assets/4k/ranunculus-vanilla.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUS-001",
+      "id": "eustoma-pale-peach",
+      "name": "Eustoma \u00b7 Pale Peach",
+      "family": "EUS",
+      "layer_role": "secondary",
+      "diameter_mm": 65,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/eustoma-pale-peach.webp",
+        "4k": "botanical-assets/4k/eustoma-pale-peach.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUS-002",
+      "id": "eustoma-deep-violet",
+      "name": "Eustoma \u00b7 Deep Violet",
+      "family": "EUS",
+      "layer_role": "secondary",
+      "diameter_mm": 65,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/eustoma-deep-violet.webp",
+        "4k": "botanical-assets/4k/eustoma-deep-violet.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GER-001",
+      "id": "gerbera-sunshine",
+      "name": "Gerbera \u00b7 Sunshine",
+      "family": "GER",
+      "layer_role": "secondary",
+      "diameter_mm": 90,
+      "baseline_price_kes": 70,
+      "files": {
+        "hd": "botanical-assets/hd/gerbera-sunshine.webp",
+        "4k": "botanical-assets/4k/gerbera-sunshine.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-COS-001",
+      "id": "cosmos-chocolate",
+      "name": "Cosmos \u00b7 Chocolate",
+      "family": "COS",
+      "layer_role": "secondary",
+      "diameter_mm": 55,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/cosmos-chocolate.webp",
+        "4k": "botanical-assets/4k/cosmos-chocolate.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GEN-001",
+      "id": "gentiana-royal-blue",
+      "name": "Gentian \u00b7 Royal Blue",
+      "family": "GEN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/gentiana-royal-blue.webp",
+        "4k": "botanical-assets/4k/gentiana-royal-blue.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DEL-001",
+      "id": "delphinium-indigo",
+      "name": "Delphinium \u00b7 Indigo",
+      "family": "DEL",
+      "layer_role": "secondary",
+      "diameter_mm": 75,
+      "baseline_price_kes": 100,
+      "files": {
+        "hd": "botanical-assets/hd/delphinium-indigo.webp",
+        "4k": "botanical-assets/4k/delphinium-indigo.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DEL-002",
+      "id": "delphinium-azure",
+      "name": "Delphinium \u00b7 Azure",
+      "family": "DEL",
+      "layer_role": "secondary",
+      "diameter_mm": 75,
+      "baseline_price_kes": 100,
+      "files": {
+        "hd": "botanical-assets/hd/delphinium-azure.webp",
+        "4k": "botanical-assets/4k/delphinium-azure.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CEN-001",
+      "id": "centaurea-cornflower-blue",
+      "name": "Cornflower \u00b7 Blue",
+      "family": "CEN",
+      "layer_role": "secondary",
+      "diameter_mm": 55,
+      "baseline_price_kes": 50,
+      "files": {
+        "hd": "botanical-assets/hd/centaurea-cornflower-blue.webp",
+        "4k": "botanical-assets/4k/centaurea-cornflower-blue.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-TWE-001",
+      "id": "tweedia-sky-blue",
+      "name": "Tweedia \u00b7 Sky Blue",
+      "family": "TWE",
+      "layer_role": "secondary",
+      "diameter_mm": 50,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/tweedia-sky-blue.webp",
+        "4k": "botanical-assets/4k/tweedia-sky-blue.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HEL-001",
+      "id": "helleborus-leaf-green",
+      "name": "Hellebore \u00b7 Leaf Green",
+      "family": "HEL",
+      "layer_role": "secondary",
+      "diameter_mm": 65,
+      "baseline_price_kes": 110,
+      "files": {
+        "hd": "botanical-assets/hd/helleborus-leaf-green.webp",
+        "4k": "botanical-assets/4k/helleborus-leaf-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CHR-001",
+      "id": "chrysanthemum-rich-green",
+      "name": "Chrysanthemum \u00b7 Rich Green",
+      "family": "CHR",
+      "layer_role": "secondary",
+      "diameter_mm": 60,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/chrysanthemum-rich-green.webp",
+        "4k": "botanical-assets/4k/chrysanthemum-rich-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CHR-002",
+      "id": "chrysanthemum-apple-green",
+      "name": "Chrysanthemum \u00b7 Apple Green",
+      "family": "CHR",
+      "layer_role": "secondary",
+      "diameter_mm": 60,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/chrysanthemum-apple-green.webp",
+        "4k": "botanical-assets/4k/chrysanthemum-apple-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GYP-001",
+      "id": "gypsophila-sprig-aerial",
+      "name": "Gypsophila \u00b7 Sprig",
+      "family": "GYP",
+      "layer_role": "filler",
+      "diameter_mm": 140,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/gypsophila-sprig-aerial.webp",
+        "4k": "botanical-assets/4k/gypsophila-sprig-aerial.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ASP-001",
+      "id": "asparagus-plumosa-aerial",
+      "name": "Asparagus Fern \u00b7 Plumosa",
+      "family": "ASP",
+      "layer_role": "foliage",
+      "diameter_mm": 180,
+      "baseline_price_kes": 40,
+      "files": {
+        "hd": "botanical-assets/hd/asparagus-plumosa-aerial.webp",
+        "4k": "botanical-assets/4k/asparagus-plumosa-aerial.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUC-001",
+      "id": "eucalyptus-silver-dollar",
+      "name": "Eucalyptus \u00b7 Silver Dollar",
+      "family": "EUC",
+      "layer_role": "foliage",
+      "diameter_mm": 150,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/eucalyptus-silver-dollar.webp",
+        "4k": "botanical-assets/4k/eucalyptus-silver-dollar.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUC-002",
+      "id": "eucalyptus-seeded",
+      "name": "Eucalyptus \u00b7 Seeded",
+      "family": "EUC",
+      "layer_role": "foliage",
+      "diameter_mm": 130,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
+        "4k": "botanical-assets/4k/eucalyptus-seeded.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-OLE-001",
+      "id": "olea-olive",
+      "name": "Olive Branch",
+      "family": "OLE",
+      "layer_role": "foliage",
+      "diameter_mm": 150,
+      "baseline_price_kes": 50,
+      "files": {
+        "hd": "botanical-assets/hd/olea-olive.webp",
+        "4k": "botanical-assets/4k/olea-olive.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RUS-001",
+      "id": "ruscus-italian",
+      "name": "Ruscus \u00b7 Italian",
+      "family": "RUS",
+      "layer_role": "foliage",
+      "diameter_mm": 140,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/ruscus-italian.webp",
+        "4k": "botanical-assets/4k/ruscus-italian.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WRP-001",
+      "id": "wrap-ivory-linen",
+      "name": "Wrap \u00b7 Ivory Linen",
+      "family": "WRP",
+      "layer_role": "wrap",
+      "diameter_mm": 380,
+      "baseline_price_kes": 150,
+      "files": {
+        "hd": "botanical-assets/hd/wrap-ivory-linen.webp",
+        "4k": "botanical-assets/4k/wrap-ivory-linen.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WRP-002",
+      "id": "wrap-natural-kraft",
+      "name": "Wrap \u00b7 Natural Kraft",
+      "family": "WRP",
+      "layer_role": "wrap",
+      "diameter_mm": 380,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/wrap-natural-kraft.webp",
+        "4k": "botanical-assets/4k/wrap-natural-kraft.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WRP-003",
+      "id": "wrap-charcoal-slate",
+      "name": "Wrap \u00b7 Charcoal Slate",
+      "family": "WRP",
+      "layer_role": "wrap",
+      "diameter_mm": 380,
+      "baseline_price_kes": 150,
+      "files": {
+        "hd": "botanical-assets/hd/wrap-charcoal-slate.webp",
+        "4k": "botanical-assets/4k/wrap-charcoal-slate.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-VES-001",
+      "id": "vessel-clear-glass",
+      "name": "Vase \u00b7 Clear Glass",
+      "family": "VES",
+      "layer_role": "vessel",
+      "diameter_mm": 220,
+      "baseline_price_kes": 300,
+      "files": {
+        "hd": "botanical-assets/hd/vessel-clear-glass.webp",
+        "4k": "botanical-assets/4k/vessel-clear-glass.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GYP-002",
+      "id": "gypsophila-million-star",
+      "name": "Gypsophila \u00b7 Full Crown (legacy)",
+      "family": "GYP",
+      "layer_role": "filler",
+      "diameter_mm": 180,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/gypsophila-million-star.webp",
+        "4k": "botanical-assets/4k/gypsophila-million-star.png"
+      },
+      "active": false
+    },
+    {
+      "sku": "FF-ASP-002",
+      "id": "asparagus-plumosa",
+      "name": "Asparagus Fern \u00b7 Flat (legacy)",
+      "family": "ASP",
+      "layer_role": "foliage",
+      "diameter_mm": 170,
+      "baseline_price_kes": 40,
+      "files": {
+        "hd": "botanical-assets/hd/asparagus-plumosa.webp",
+        "4k": "botanical-assets/4k/asparagus-plumosa.png"
+      },
+      "active": false
+    }
+  ]
+}</script>
+<script type="application/json" id="shops-data">{
+  "_note": "DEMO DATA - fictional shops, placeholder WhatsApp numbers. Real shops supply name, area, whatsapp, logo, delivery_fee_kes and per-stem price/in_stock.",
+  "shops": [
+    {
+      "id": "demo-kilimani-blooms",
+      "name": "Demo \u00b7 Kilimani Blooms",
+      "area": "Kilimani",
+      "logo": "K",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Kilimani": 0,
+        "Westlands": 250,
+        "CBD": 300,
+        "Lavington": 300
+      },
+      "commission_pct": 10,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 175,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-ROS-003": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 120,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 205,
+          "in_stock": false
+        },
+        "FF-DAH-002": {
+          "price": 210,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 205,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 195,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 325,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 395,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 260,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 155,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 120,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 285,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-westlands-petal-co",
+      "name": "Demo \u00b7 Westlands Petal Co.",
+      "area": "Westlands",
+      "logo": "W",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Westlands": 0,
+        "Kilimani": 250,
+        "CBD": 300,
+        "Lavington": 300,
+        "Karen": 600
+      },
+      "commission_pct": 12,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 195,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 140,
+          "in_stock": false
+        },
+        "FF-ROS-003": {
+          "price": 145,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 135,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 230,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 220,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 220,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 215,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 370,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 470,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 280,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 160,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 130,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 330,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-cbd-flower-stall",
+      "name": "Demo \u00b7 CBD Flower Stall",
+      "area": "CBD",
+      "logo": "C",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "CBD": 0,
+        "Kilimani": 300,
+        "Westlands": 300
+      },
+      "commission_pct": 8,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 120,
+          "in_stock": true
+        },
+        "FF-ROS-003": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 180,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 290,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 380,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 205,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 130,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 35,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 270,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-kasarani-garden",
+      "name": "Demo \u00b7 Kasarani Garden",
+      "area": "Kasarani",
+      "logo": "G",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Kasarani": 0,
+        "CBD": 350,
+        "Westlands": 450
+      },
+      "commission_pct": 8,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-ROS-003": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 115,
+          "in_stock": false
+        },
+        "FF-DAH-001": {
+          "price": 215,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 185,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 200,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 180,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 315,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 360,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 235,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 85,
+          "in_stock": false
+        },
+        "FF-RAN-002": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 115,
+          "in_stock": false
+        },
+        "FF-DEL-001": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 35,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 40,
+          "in_stock": false
+        },
+        "FF-EUC-002": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 135,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 150,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 260,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-karen-atelier",
+      "name": "Demo \u00b7 Karen Atelier",
+      "area": "Karen",
+      "logo": "A",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Karen": 0,
+        "Lavington": 400,
+        "Kilimani": 600,
+        "Westlands": 600
+      },
+      "commission_pct": 15,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 215,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 160,
+          "in_stock": false
+        },
+        "FF-ROS-003": {
+          "price": 145,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 150,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 150,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 270,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 260,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 255,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 280,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 445,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 555,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 305,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 190,
+          "in_stock": false
+        },
+        "FF-RAN-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 160,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 130,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 115,
+          "in_stock": false
+        },
+        "FF-HEL-001": {
+          "price": 135,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 205,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 145,
+          "in_stock": false
+        },
+        "FF-WRP-003": {
+          "price": 195,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 385,
+          "in_stock": true
+        }
+      }
+    }
+  ]
+}</script>
+<script>
+"use strict";
+/* ================= CONFIG ================= */
+const CANVAS_MM = 380;
+const PX_PER_MM = 1000 / CANVAS_MM;
+const FILL = 0.88;
+const RANK = {vessel:0, wrap:1, foliage:2, focal:3, secondary:4, filler:5};
+const ROLE_LABEL = {all:"All", focal:"Focal blooms", secondary:"Accents", filler:"Filler", foliage:"Greenery", base:"Wraps"};
+const PRESETS = {
+  "Blush romance": {seed:11, wrap:"wrap-ivory-linen", foliage:["eucalyptus-silver-dollar","eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["rosa-blush-garden","rosa-blush-garden","paeonia-soft-white","rosa-warm-cream","dahlia-ivory"], secondary:["ranunculus-soft-pink","ranunculus-soft-pink","ranunculus-vanilla","eustoma-pale-peach","ranunculus-peach-pink"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
+  "Classic red": {seed:5, wrap:"wrap-charcoal-slate", foliage:["ruscus-italian","ruscus-italian","eucalyptus-seeded","asparagus-plumosa-aerial"], focal:["rosa-deep-red","rosa-deep-red","rosa-deep-red","rosa-deep-red","dahlia-burgundy"], secondary:["dahlia-burgundy","cosmos-chocolate","rosa-cinnamon"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
+  "Ocean blues": {seed:8, wrap:"wrap-natural-kraft", foliage:["eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["hydrangea-pure-white","dahlia-ivory"], secondary:["delphinium-azure","delphinium-indigo","gentiana-royal-blue","centaurea-cornflower-blue","centaurea-cornflower-blue","tweedia-sky-blue","tweedia-sky-blue"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
+  "Sunset warm": {seed:21, wrap:"wrap-natural-kraft", foliage:["olea-olive","ruscus-italian","eucalyptus-seeded"], focal:["rosa-caramel","rosa-cinnamon","dahlia-burgundy","gerbera-sunshine"], secondary:["ranunculus-peach-pink","eustoma-pale-peach","cosmos-chocolate","gerbera-sunshine"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
+  "Violet dusk": {seed:3, wrap:"wrap-charcoal-slate", foliage:["asparagus-plumosa-aerial","eucalyptus-seeded","ruscus-italian"], focal:["vanda-amethyst","dahlia-deep-magenta","zantedeschia-aubergine","dahlia-burgundy"], secondary:["eustoma-deep-violet","delphinium-indigo","eustoma-deep-violet","ranunculus-soft-pink"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
+  "Pure white": {seed:14, wrap:"wrap-ivory-linen", foliage:["eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["hydrangea-pure-white","paeonia-soft-white","dahlia-ivory","rosa-warm-cream"], secondary:["ranunculus-vanilla","ranunculus-vanilla","chrysanthemum-apple-green","helleborus-leaf-green"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial","gypsophila-sprig-aerial"]}
+};
+const STAGES = [["wrap","Wrap"],["focal","Focal"],["foliage","Greenery"],["secondary","Accents"],["filler","Filler"]];
+
+/* ================= DATA ================= */
+let INV = [], SHOPS = [], BYSKU = {}, BYID = {}, API_ON = false;
+async function loadJSON(name, tagId){
+  try{ const r = await fetch(name,{cache:"no-store"}); if(r.ok) return await r.json(); }catch(e){}
+  return JSON.parse(document.getElementById(tagId).textContent);
+}
+const $ = s => document.querySelector(s);
+const fmt = n => "KES " + Math.round(n).toLocaleString("en-KE");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m, actLabel, actFn){
+  const t=$("#toast"); t.innerHTML=""; const s=document.createElement("span"); s.textContent=m; t.appendChild(s);
+  if(actLabel){ const b=document.createElement("button"); b.textContent=actLabel; b.onclick=()=>{actFn();t.classList.remove("on");}; t.appendChild(b); }
+  t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),actLabel?5200:2600);
+}
+
+/* ================= STATE & HISTORY (undo / redo / edit stamps) ================= */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let items = [], sel = null, uidN = 1, roleFilter = "all", query = "";
+let hist = [], hIdx = 0, askReply = null;
+const imgCache = {}, INFO = {};
+let imgFailed = 0;
+
+const snapshot = () => JSON.stringify({items,uidN});
+function commit(label){
+  hist = hist.slice(0,hIdx+1); hist.push({label,data:snapshot(),t:Date.now()}); if(hist.length>200) hist.shift();
+  hIdx = hist.length-1; askReply=null; refresh();
+}
+function restore(i){
+  if(i<0||i>=hist.length) return;
+  const s=JSON.parse(hist[i].data); items=s.items; uidN=Math.max(uidN,s.uidN); hIdx=i; sel=null; refresh();
+}
+const undo=()=>{ if(hIdx>0){ const l=hist[hIdx].label; restore(hIdx-1); toast("Undid: "+l,"Redo",redo);} };
+const redo=()=>{ if(hIdx<hist.length-1){ restore(hIdx+1); toast("Redid: "+hist[hIdx].label); } };
+
+/* ================= IMAGES & COLOUR ================= */
+function getImg(sku, tier="hd"){
+  const key = sku+"|"+tier;
+  if(imgCache[key]) return imgCache[key];
+  const it = BYSKU[sku]; const im = new Image();
+  im.decoding = "async";
+  im.onload = ()=>{ im._ok=true; if(tier==="hd") analyseColour(sku,im); draw(); scheduleUI(); };
+  im.onerror = ()=>{ im._err=true; if(tier==="hd"){ imgFailed++; showBanner(); } draw(); };
+  im.src = it.files[tier];
+  imgCache[key] = im; return im;
+}
+function showBanner(){
+  if(imgFailed<1) return;
+  const b=$("#banner"); b.style.display="block";
+  b.innerHTML = "Some cutout images could not load. If you opened this file by double-clicking it, run <b>start-studio.bat</b> instead (it serves the folder on http://localhost:8000).";
+}
+function analyseColour(sku,im){
+  if(INFO[sku]) return;
+  try{
+    const c=document.createElement("canvas"); c.width=c.height=48; const x=c.getContext("2d"); x.drawImage(im,0,0,48,48);
+    const d=x.getImageData(0,0,48,48).data; let r=0,g=0,b=0,w=0,m=new Uint8Array(96*96);
+    for(let i=0;i<d.length;i+=4){ const a=d[i+3]/255; if(a>.5){ r+=d[i]*a; g+=d[i+1]*a; b+=d[i+2]*a; w+=a; } }
+    if(!w) return; r/=w;g/=w;b/=w;
+    const mx=Math.max(r,g,b)/255, mn=Math.min(r,g,b)/255, l=(mx+mn)/2, dl=mx-mn;
+    let s=dl===0?0:dl/(1-Math.abs(2*l-1)), hh=0;
+    if(dl){ if(mx*255===r) hh=((g-b)/255/dl)%6; else if(mx*255===g) hh=(b-r)/255/dl+2; else hh=(r-g)/255/dl+4; hh*=60; if(hh<0) hh+=360; }
+    INFO[sku]={h:hh,s,l,name:colourName(hh,s,l)};
+  }catch(e){}
+}
+function colourName(h,s,l){
+  if(l>0.82&&s<0.5) return "white";
+  if(l<0.2) return "dark";
+  if(s<0.12) return "neutral";
+  if(h<15||h>=345) return l>0.7?"blush":"red";
+  if(h<40) return l>0.7?"peach":"orange";
+  if(h<70) return "yellow";
+  if(h<170) return "green";
+  if(h<255) return "blue";
+  if(h<300) return "purple";
+  return l>0.7?"blush":"pink";
+}
+function alphaMask(sku){
+  if(alphaMask.c[sku]!==undefined) return alphaMask.c[sku];
+  const im = getImg(sku); if(!im._ok) return null;
+  try{ const c=document.createElement("canvas"); c.width=c.height=96; const x=c.getContext("2d"); x.drawImage(im,0,0,96,96); alphaMask.c[sku]=x.getImageData(0,0,96,96).data; }catch(e){ alphaMask.c[sku]=false; }
+  return alphaMask.c[sku];
+}
+alphaMask.c={};
+
+/* ================= GEOMETRY ================= */
+const baseSize = it => BYSKU[it.sku].diameter_mm * PX_PER_MM / FILL;
+const itemSize = it => baseSize(it) * it.scale;
+const rank = it => RANK[BYSKU[it.sku].layer_role];
+const ordered = (list=items) => list.slice().sort((a,b)=> rank(a)-rank(b) || a.z-b.z);
+
+function hit(px,py){
+  for(const it of ordered().reverse()){
+    const s = itemSize(it);
+    const dx = px-it.x, dy = py-it.y, c=Math.cos(-it.rot), sn=Math.sin(-it.rot);
+    let lx = dx*c - dy*sn, ly = dx*sn + dy*c;
+    if(it.flip) lx = -lx;
+    if(Math.abs(lx)>s/2 || Math.abs(ly)>s/2) continue;
+    const m = alphaMask(it.sku);
+    if(m){ const u=Math.floor((lx/s+.5)*96), v=Math.floor((ly/s+.5)*96); if(m[(v*96+u)*4+3]>40) return it; }
+    else if(Math.hypot(lx,ly)<s*0.4) return it;
+  }
+  return null;
+}
+
+/* ================= RENDER ================= */
+function render(g, size, tier, overlay, list=items){
+  const k = size/1000;
+  g.save(); g.clearRect(0,0,size,size);
+  const gr = g.createRadialGradient(size*.5,size*.45,size*.1,size*.5,size*.5,size*.75);
+  gr.addColorStop(0,"#f6eee3"); gr.addColorStop(1,"#e6d9c8");
+  g.fillStyle=gr; g.fillRect(0,0,size,size);
+  for(const it of ordered(list)){
+    const im = getImg(it.sku,tier); if(!im._ok) continue;
+    const s = itemSize(it)*k;
+    g.save(); g.translate(it.x*k,it.y*k); g.rotate(it.rot); if(it.flip) g.scale(-1,1);
+    g.shadowColor="rgba(40,25,10,.28)"; g.shadowBlur=14*k; g.shadowOffsetX=3*k; g.shadowOffsetY=7*k;
+    g.drawImage(im,-s/2,-s/2,s,s);
+    g.restore();
+  }
+  if(overlay && sel){
+    const it = items.find(i=>i.uid===sel);
+    if(it){
+      const r = itemSize(it)*FILL/2;
+      g.save(); g.translate(it.x,it.y); g.rotate(it.rot);
+      g.strokeStyle="#b13f5a"; g.lineWidth=2; g.setLineDash([7,6]);
+      g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.moveTo(0,-r); g.lineTo(0,-r-30); g.stroke();
+      g.fillStyle="#fff";
+      for(const [hx,hy] of [[0,-r-30],[r*.7071,r*.7071]]){ g.beginPath(); g.arc(hx,hy,10,0,7); g.fill(); g.stroke(); }
+      g.fillStyle="#b13f5a"; g.beginPath(); g.arc(0,-r-30,4,0,7); g.fill(); g.beginPath(); g.arc(r*.7071,r*.7071,4,0,7); g.fill();
+      g.restore();
+    }
+  }
+  g.restore();
+}
+let raf=0; function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0; render(ctx,1000,"hd",true);}); }
+
+/* ================= POINTER ================= */
+let drag=null;
+function ptr(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*1000/r.width, y:(e.clientY-r.top)*1000/r.height}; }
+function handleAt(p){
+  const it = items.find(i=>i.uid===sel); if(!it) return null;
+  const r = itemSize(it)*FILL/2, c=Math.cos(it.rot), s=Math.sin(it.rot);
+  const rot = {x:it.x+(0*c-(-r-30)*s), y:it.y+(0*s+(-r-30)*c)};
+  const sc  = {x:it.x+(r*.7071*c-r*.7071*s), y:it.y+(r*.7071*s+r*.7071*c)};
+  if(Math.hypot(p.x-rot.x,p.y-rot.y)<20) return "rot";
+  if(Math.hypot(p.x-sc.x,p.y-sc.y)<20) return "scale";
+  return null;
+}
+const nameOf = it => BYSKU[it.sku].name;
+const outside = p => p.x<-30||p.y<-30||p.x>1030||p.y>1030;
+cv.addEventListener("pointerdown",e=>{
+  const p=ptr(e); cv.setPointerCapture(e.pointerId);
+  const h = handleAt(p);
+  if(h){ const it=items.find(i=>i.uid===sel); drag={mode:h,it,moved:false,cx:it.x,cy:it.y,a0:Math.atan2(p.y-it.y,p.x-it.x),rot0:it.rot,d0:Math.hypot(p.x-it.x,p.y-it.y),s0:it.scale}; return; }
+  const it = hit(p.x,p.y);
+  sel = it? it.uid : null;
+  if(it){ drag={mode:"move",it,moved:false,ox:p.x-it.x,oy:p.y-it.y,x0:it.x,y0:it.y}; }
+  draw(); renderBar();
+});
+cv.addEventListener("pointermove",e=>{
+  const p=ptr(e);
+  if(!drag){ cv.style.cursor = handleAt(p)?"grab": (hit(p.x,p.y)?"move":"default"); return; }
+  const it=drag.it; drag.moved=true;
+  if(drag.mode==="move"){
+    it.x=Math.max(0,Math.min(1000,p.x-drag.ox)); it.y=Math.max(0,Math.min(1000,p.y-drag.oy));
+    const o=outside(p); $("#trash").classList.add("on"); $("#trash").classList.toggle("hot",o);
+  }
+  else if(drag.mode==="rot"){ it.rot = drag.rot0 + (Math.atan2(p.y-drag.cy,p.x-drag.cx)-drag.a0); }
+  else if(drag.mode==="scale"){ it.scale = Math.max(.25,Math.min(4, drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/Math.max(drag.d0,1))); }
+  draw();
+});
+cv.addEventListener("pointerup",e=>{
+  if(!drag) return; const d=drag; drag=null; const p=ptr(e);
+  $("#trash").classList.remove("on","hot");
+  if(!d.moved) return;
+  if(d.mode==="move"){
+    if(outside(p)){ const it=d.it; items=items.filter(i=>i.uid!==it.uid); sel=null; commit("Remove "+nameOf(it)); toast("Removed "+nameOf(it),"Undo",undo); return; }
+    commit("Move "+nameOf(d.it));
+  } else commit((d.mode==="rot"?"Rotate ":"Resize ")+nameOf(d.it));
+});
+let wheelT=0;
+cv.addEventListener("wheel",e=>{
+  const it=items.find(i=>i.uid===sel); if(!it) return; e.preventDefault();
+  it.scale=Math.max(.25,Math.min(4,it.scale*(e.deltaY<0?1.06:.94))); draw();
+  clearTimeout(wheelT); wheelT=setTimeout(()=>commit("Resize "+nameOf(it)),450);
+},{passive:false});
+
+/* ================= DRAG & DROP FROM PALETTE ================= */
+const cvBox=$("#cvBox");
+cvBox.addEventListener("dragover",e=>{ e.preventDefault(); e.dataTransfer.dropEffect="copy"; cvBox.classList.add("dropping"); });
+cvBox.addEventListener("dragleave",e=>{ if(!cvBox.contains(e.relatedTarget)) cvBox.classList.remove("dropping"); });
+cvBox.addEventListener("drop",e=>{
+  e.preventDefault(); cvBox.classList.remove("dropping");
+  const sku=e.dataTransfer.getData("text/fibo-sku"); if(!sku||!BYSKU[sku]) return;
+  const p=ptr(e); const role=BYSKU[sku].layer_role;
+  addItem(sku,(role==="wrap"||role==="vessel")?{}:{x:Math.max(40,Math.min(960,p.x)),y:Math.max(40,Math.min(960,p.y))});
+});
+
+/* ================= EDIT OPS ================= */
+const cur = ()=>items.find(i=>i.uid===sel);
+function addItem(sku, pos={}, label, noCommit){
+  const inv = BYSKU[sku], base=(inv.layer_role==="wrap"||inv.layer_role==="vessel");
+  if(base) items = items.filter(i=>BYSKU[i.sku].layer_role!==inv.layer_role);
+  const n=items.length, ang=n*2.399963, rad=Math.min(30+n*9,200);
+  const it = Object.assign({uid:uidN++,sku,x:base?500:500+Math.cos(ang)*rad,y:base?500:500+Math.sin(ang)*rad,rot:Math.random()*6.283,scale:1,flip:Math.random()<.5,z:uidN},pos);
+  items.push(it); sel=it.uid; getImg(sku);
+  if(!noCommit) commit(label||("Add "+inv.name));
+  return it;
+}
+function op(label,fn){ const it=cur(); if(!it) return; fn(it); commit(label+" "+nameOf(it)); }
+function removeSel(){ const it=cur(); if(!it) return; items=items.filter(i=>i.uid!==it.uid); sel=null; commit("Remove "+nameOf(it)); toast("Removed "+nameOf(it),"Undo",undo); }
+$("#bRotL").onclick=()=>op("Rotate",i=>i.rot-=Math.PI/12);
+$("#bRotR").onclick=()=>op("Rotate",i=>i.rot+=Math.PI/12);
+$("#bSmall").onclick=()=>op("Resize",i=>i.scale=Math.max(.25,i.scale*.92));
+$("#bBig").onclick=()=>op("Resize",i=>i.scale=Math.min(4,i.scale*1.08));
+$("#bFlip").onclick=()=>op("Flip",i=>i.flip=!i.flip);
+$("#bFwd").onclick=()=>op("Bring forward",i=>i.z=Math.max(...items.map(x=>x.z))+1);
+$("#bBack").onclick=()=>op("Send back",i=>i.z=Math.min(...items.map(x=>x.z))-1);
+$("#bDup").onclick=()=>{ const i=cur(); if(!i) return; const c=Object.assign({},i,{uid:uidN++,x:i.x+26,y:i.y+26,z:uidN}); items.push(c); sel=c.uid; commit("Duplicate "+nameOf(i)); };
+$("#bDel").onclick=removeSel;
+$("#bClear").onclick=()=>{ if(!items.length) return; items=[]; sel=null; commit("Clear bouquet"); toast("Bouquet cleared","Undo",undo); };
+$("#bArrange").onclick=()=>{ if(!items.length) return; autoArrange(); commit("Auto-arrange"); toast("Re-arranged"); };
+$("#bPng").onclick=()=>savePNG(1600,"hd","fibofleurs-bouquet.png");
+$("#hUndo").onclick=undo; $("#hRedo").onclick=redo;
+let nudgeT=0;
+addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if(modalBg.style.display==="flex"){ if(e.key==="Escape") closeModal(); return; }
+  const mod=e.ctrlKey||e.metaKey;
+  if(mod&&e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); }
+  else if(mod&&e.key.toLowerCase()==="y"){ e.preventDefault(); redo(); }
+  else if(mod&&e.key.toLowerCase()==="d"){ e.preventDefault(); $("#bDup").click(); }
+  else if(e.key==="Delete"||e.key==="Backspace"){ e.preventDefault(); removeSel(); }
+  else if(e.key==="Escape"){ sel=null; draw(); }
+  else if(e.key==="["||e.key==="{") $("#bRotL").click();
+  else if(e.key==="]"||e.key==="}") $("#bRotR").click();
+  else if(e.key==="+"||e.key==="=") $("#bBig").click();
+  else if(e.key==="-") $("#bSmall").click();
+  else if(e.key.startsWith("Arrow")&&cur()){ e.preventDefault(); const i=cur(),d=e.shiftKey?10:2; if(e.key==="ArrowLeft")i.x-=d; if(e.key==="ArrowRight")i.x+=d; if(e.key==="ArrowUp")i.y-=d; if(e.key==="ArrowDown")i.y+=d; draw(); clearTimeout(nudgeT); nudgeT=setTimeout(()=>commit("Nudge "+nameOf(i)),500); }
+});
+
+/* ================= LAYOUT ENGINE (semi-automatic arranging) ================= */
+function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const RINGS={foliage:[130,190,true],secondary:[90,150,false],focal:[0,85,false],filler:[140,200,true]};
+function placeOnRing(list,role,rand,startUid){
+  const [r0,r1,outward]=RINGS[role];
+  return list.map((it,i)=>{ const n=list.length,a=i/n*6.283+rand()*.6, r=role==="focal"&&n===1?0:r0+(r1-r0)*((i*.618)%1);
+    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=outward?a+Math.PI/2+(rand()-.5)*.6:rand()*6.283; return it; });
+}
+function autoArrange(){
+  const rand=rng(Date.now()&0xffff);
+  for(const role of ["foliage","secondary","focal","filler"]){
+    const L=items.filter(i=>BYSKU[i.sku].layer_role===role); placeOnRing(L,role,rand);
+  }
+  items.filter(i=>["wrap","vessel"].includes(BYSKU[i.sku].layer_role)).forEach(i=>{i.x=500;i.y=500;});
+}
+function buildPresetItems(name){
+  const P=PRESETS[name], rand=rng(P.seed*7919), out=[]; let u=1;
+  const mk=id=>{ const inv=BYID[id]; return inv?{uid:u++,sku:inv.sku,x:500,y:500,rot:0,scale:1,flip:rand()<.5,z:u}:null; };
+  const w=mk(P.wrap); if(w) out.push(w);
+  for(const role of ["foliage","secondary","focal","filler"]) out.push(...placeOnRing(P[role].map(mk).filter(Boolean),role,rand));
+  return out;
+}
+function presetPrice(name){ const P=PRESETS[name]; return [P.wrap,...P.foliage,...P.focal,...P.secondary,...P.filler].reduce((a,id)=>a+(BYID[id]?BYID[id].baseline_price_kes:0),0); }
+function applyPreset(name){
+  items=buildPresetItems(name).map(i=>(i.uid=uidN++,i.z=uidN,i)); sel=null; commit("Use “"+name+"”"); toast("Loaded “"+name+"” — drag stems to make it yours");
+}
+
+/* ================= SUGGESTION ENGINE (rule-based "Fibo") ================= */
+const roleCount = r => items.filter(i=>BYSKU[i.sku].layer_role===r).length;
+const used = sku => items.some(i=>i.sku===sku);
+function dominantHues(){
+  return items.filter(i=>["focal","secondary"].includes(BYSKU[i.sku].layer_role)&&INFO[i.sku]&&INFO[i.sku].s>0.2&&INFO[i.sku].l<0.85).map(i=>INFO[i.sku].h);
+}
+function hueDiff(a,b){ const d=Math.abs(a-b)%360; return d>180?360-d:d; }
+function stockScore(sku){ let n=0; for(const s of SHOPS){ const e=s.stems[sku]; if(e&&e.in_stock) n++; } return SHOPS.length?n/SHOPS.length:1; }
+function suggest(roles,n,colourWord){
+  const hues=dominantHues();
+  const cands=INV.filter(i=>i.active&&roles.includes(i.layer_role));
+  const scored=cands.map(c=>{
+    const inf=INFO[c.sku]; let sc=0.3;
+    if(["focal","secondary"].includes(c.layer_role)&&inf){
+      if(colourWord){ sc = inf.name===colourWord?2:(colourWord==="pink"&&inf.name==="blush"?1.5:0); }
+      else if(!hues.length) sc=0.5;
+      else if(inf.s<0.25||inf.l>0.85) sc=0.7;
+      else { const d=Math.min(...hues.map(h=>hueDiff(h,inf.h))); sc = d<45?1-d/120 : Math.abs(d-180)<35?0.75 : 0.15; }
+    }
+    sc+=stockScore(c.sku)*0.3 - (used(c.sku)?0.35:0) - (c.baseline_price_kes>300?0.1:0);
+    return {c,sc};
+  }).sort((a,b)=>b.sc-a.sc);
+  return scored.filter(x=>colourWord?x.sc>0.5:true).slice(0,n).map(x=>x.c.sku);
+}
+function paletteWords(){
+  const m={}; items.forEach(i=>{ const inf=INFO[i.sku]; if(inf&&!["dark","neutral"].includes(inf.name)&&["focal","secondary"].includes(BYSKU[i.sku].layer_role)) m[inf.name]=(m[inf.name]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+}
+function advice(){
+  const c={wrap:roleCount("wrap"),focal:roleCount("focal"),foliage:roleCount("foliage"),secondary:roleCount("secondary"),filler:roleCount("filler")};
+  const need={wrap:c.wrap<1,focal:c.focal<2,foliage:c.foliage<2,secondary:c.secondary<2,filler:c.filler<1};
+  const stage=STAGES.find(([k])=>need[k]);
+  const total=items.length;
+  const pal=paletteWords();
+  if(!total) return {stage:"wrap",title:"Hi, I’m Fibo — your florist assistant.",text:"I’ll guide you step by step. Start by choosing a wrap, or pick a ready-made bouquet below and tweak it.",picks:suggest(["wrap"],3),pickLabel:"Wraps",
+    actions:[{label:"Surprise me",fn:()=>applyPreset(Object.keys(PRESETS)[Math.floor(Math.random()*6)])}]};
+  if(!stage) return {stage:null,title:"Looking lovely.",text:`${total} stems${pal.length?` in a ${pal.join(" & ")} palette`:""}. Drag to fine-tune, or press “Send to a Florist” to see who can make it and for how much.`,
+    picks:[],actions:[{label:"Send to a Florist",primary:1,fn:()=>openChooser()},{label:"Auto-arrange",fn:()=>{autoArrange();commit("Auto-arrange");}}],
+    tips: total>26?"That’s a generous bouquet — florists may charge extra for hand-tying this many stems.":"Tip: rotate a few stems so they radiate outward — it looks more natural."};
+  const k=stage[0];
+  const T={
+    wrap:{title:"Pick a wrap.",text:"Every bouquet starts with the wrapping. Which look fits?",roles:["wrap"],lab:"Wraps"},
+    focal:{title:c.focal?"Add another star bloom.":"Now the stars of the show.",text:c.focal?"Odd numbers (3 or 5) feel most natural. Pick one more focal bloom.":"Choose 2–3 focal blooms — the big, eye-catching ones.",roles:["focal"],lab:"Focal blooms"},
+    foliage:{title:"Frame it with greenery.",text:"Foliage gives the blooms shape and a bit of contrast. Add a couple of types.",roles:["foliage"],lab:"Greenery"},
+    secondary:{title:"Add colour-matched accents.",text:pal.length?`These accents harmonise with your ${pal.join(" & ")} blooms.`:"Smaller blooms add depth and texture around the focals.",roles:["secondary"],lab:"Accents"},
+    filler:{title:"A touch of air.",text:"Gypsophila-style filler lifts everything and fills gaps.",roles:["filler"],lab:"Filler"}
+  }[k];
+  return {stage:k,title:T.title,text:T.text,picks:suggest(T.roles,4),pickLabel:T.lab,
+    actions:[{label:"Fill the gaps for me",primary:1,fn:()=>autoFill()},{label:"Auto-arrange",fn:()=>{autoArrange();commit("Auto-arrange");}}]};
+}
+function autoFill(){
+  const rand=rng(Date.now()&0xffff);
+  const addN=(roles,target,role)=>{ const have=roleCount(role); if(have>=target) return; let picks=suggest(roles,target-have+2).filter(s=>true); const L=[];
+    for(let i=0;i<target-have;i++){ const sku=picks[i%picks.length]; L.push(addItem(sku,{},null,true)); } };
+  if(!roleCount("wrap")) addItem(suggest(["wrap"],1)[0],{},null,true);
+  addN(["focal"],3,"focal"); addN(["foliage"],3,"foliage"); addN(["secondary"],3,"secondary"); addN(["filler"],2,"filler");
+  autoArrange(); sel=null; commit("Fill the gaps"); toast("Fibo filled the gaps — drag anything to adjust");
+}
+const COLOUR_WORDS={red:"red",pink:"pink",blush:"blush",rose:"pink",white:"white",cream:"white",ivory:"white",blue:"blue",purple:"purple",violet:"purple",lilac:"purple",yellow:"yellow",orange:"orange",peach:"peach",green:"green"};
+const OCCASIONS=[[/romant|love|anniversar|valentine|date/,"Classic red","Romance calls for deep reds."],[/wedding|bride|pure|elegan|simple/,"Pure white","Soft whites look elegant and timeless."],[/birthday|cheer|bright|happy|sun|warm/,"Sunset warm","Warm, sunny colours lift any birthday."],[/sympath|calm|peace|condol|ocean/,"Ocean blues","Cool blues feel calm and thoughtful."],[/mother|mum|mom|thank|soft|gentle|pretty/,"Blush romance","Soft blush tones are a safe, lovely choice."],[/moody|dramatic|dark|night|bold|purple|violet/,"Violet dusk","Deep violets are bold and dramatic."]];
+function askFibo(text){
+  const t=text.toLowerCase().trim(); if(!t) return;
+  for(const [re,name,why] of OCCASIONS){ if(re.test(t)&&!/\b(red|pink)\b/.test(t)){ askReply={text:why+" Want me to load “"+name+"”?",picks:[],actions:[{label:"Load “"+name+"”",primary:1,fn:()=>applyPreset(name)}]}; return refresh(false); } }
+  for(const w of Object.keys(COLOUR_WORDS)){ if(new RegExp("\\b"+w).test(t)){ const word=COLOUR_WORDS[w]; const s=suggest(["focal","secondary"],8,word);
+    askReply=s.length?{text:`Here are ${word} blooms. Click one to add it.`,picks:s,actions:[]}:{text:`I couldn’t find ${word} stems — try another colour.`,picks:[],actions:[]}; return refresh(false); } }
+  if(/cheap|budget|afford|less|save/.test(t)){ const s=INV.filter(i=>i.active&&["focal","secondary"].includes(i.layer_role)).sort((a,b)=>a.baseline_price_kes-b.baseline_price_kes).slice(0,8).map(i=>i.sku); askReply={text:"Budget-friendly blooms that still look great:",picks:s,actions:[]}; return refresh(false); }
+  if(/green|leaf|foliage/.test(t)){ askReply={text:"Greenery options:",picks:suggest(["foliage"],6),actions:[]}; return refresh(false); }
+  if(/fill|finish|complete|help|auto|surprise/.test(t)){ autoFill(); return; }
+  askReply={text:"I can help with colours (“something blue”), occasions (“romantic”, “birthday”), budget (“cheaper”) or “fill the gaps for me”.",picks:[],actions:[]}; refresh(false);
+}
+
+/* ================= UI: PALETTE, ASSISTANT, STEMS, HISTORY ================= */
+function buildPalette(){
+  const roleOf = it => (it.layer_role==="wrap"||it.layer_role==="vessel")?"base":it.layer_role;
+  const chips=$("#roleChips"); chips.innerHTML="";
+  for(const r of Object.keys(ROLE_LABEL)){ const b=document.createElement("button"); b.className="chip"+(r===roleFilter?" on":""); b.textContent=ROLE_LABEL[r]; b.onclick=()=>{roleFilter=r;buildPalette();}; chips.appendChild(b); }
+  const pal=$("#palette"); pal.innerHTML="";
+  for(const it of INV){
+    if(!it.active) continue;
+    if(roleFilter!=="all" && roleOf(it)!==roleFilter) continue;
+    if(query && !(it.name+" "+it.sku).toLowerCase().includes(query)) continue;
+    const t=document.createElement("button"); t.className="tile"; t.draggable=true; t.title=it.name+" · "+it.sku;
+    t.innerHTML=`<img loading="lazy" src="${it.files.hd}" alt=""><div class="n">${esc(it.name)}</div><div class="p">~${Math.round(it.baseline_price_kes)}</div>`;
+    t.onclick=()=>addItem(it.sku);
+    t.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/fibo-sku",it.sku); e.dataTransfer.effectAllowed="copy"; const im=t.querySelector("img"); try{ e.dataTransfer.setDragImage(im,im.width/2,im.height/2);}catch(_){} });
+    pal.appendChild(t);
+  }
+}
+$("#q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();buildPalette();});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b)); document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.tab)); });
+
+function picksHTML(skus){ return skus.length?`<div class="picks">${skus.map(s=>`<button class="pk" data-add="${s}" title="${esc(BYSKU[s].name)}"><img src="${BYSKU[s].files.hd}" alt=""><div>${esc(BYSKU[s].name.split(" · ").pop())}</div></button>`).join("")}</div>`:""; }
+function bindBubble(root,actions){
+  root.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addItem(b.dataset.add));
+  root.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>actions[+b.dataset.act].fn());
+}
+function actsHTML(a){ return a.length?`<div class="acts">${a.map((x,i)=>`<button class="btn sm ${x.primary?"accent":""}" data-act="${i}">${esc(x.label)}</button>`).join("")}</div>`:""; }
+function renderAI(){
+  const A=advice(), box=$("#p-ai");
+  const stepsHTML=`<div class="steps">${STAGES.map(([k,l])=>{ const done=k==="wrap"?roleCount("wrap")>=1:k==="focal"?roleCount("focal")>=2:k==="foliage"?roleCount("foliage")>=2:k==="secondary"?roleCount("secondary")>=2:roleCount("filler")>=1; return `<div class="stp ${done?"done":(A.stage===k?"now":"")}"><i></i>${l}</div>`; }).join("")}</div>`;
+  box.innerHTML=stepsHTML+
+   `<div class="msg"><div class="av">✿</div><div class="bub" id="advBub"><b>${esc(A.title)}</b>${esc(A.text)}${A.picks.length?`<div style="margin-top:8px;font-size:11px;color:var(--muted)">${esc(A.pickLabel||"Suggestions")} · click to add</div>`:""}${picksHTML(A.picks)}${actsHTML(A.actions)}${A.tips?`<div class="tips">${esc(A.tips)}</div>`:""}</div></div>`+
+   (askReply?`<div class="msg"><div class="av">✿</div><div class="bub" id="askBub">${esc(askReply.text)}${picksHTML(askReply.picks)}${actsHTML(askReply.actions)}</div></div>`:"")+
+   `<div class="ask"><input type="text" id="askIn" placeholder="Ask Fibo… e.g. “something blue”, “romantic”"><button class="btn sm primary" id="askGo">Ask</button></div>
+    <div class="tips" style="margin-top:14px">Shortcuts: <kbd>Del</kbd> remove · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>[</kbd> <kbd>]</kbd> rotate · <kbd>+</kbd> <kbd>-</kbd> size</div>`;
+  bindBubble($("#advBub"),A.actions); if(askReply) bindBubble($("#askBub"),askReply.actions);
+  const go=()=>askFibo($("#askIn").value); $("#askGo").onclick=go; $("#askIn").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+}
+function lines(){
+  const m={}; for(const it of items) m[it.sku]=(m[it.sku]||0)+1;
+  return Object.keys(m).map(sku=>({sku,qty:m[sku],inv:BYSKU[sku]})).sort((a,b)=>RANK[a.inv.layer_role]-RANK[b.inv.layer_role]||a.inv.name.localeCompare(b.inv.name));
+}
+function renderStems(){
+  const L=lines(), box=$("#p-stems"); let est=0;
+  if(!L.length){ box.innerHTML='<div class="empty">Nothing here yet. Drag stems onto the table, or ask Fibo to start you off.</div>'; }
+  else { box.innerHTML=""; for(const l of L){ est+=l.qty*l.inv.baseline_price_kes;
+    const d=document.createElement("div"); d.className="line";
+    d.innerHTML=`<img src="${l.inv.files.hd}" alt=""><div class="nm">${esc(l.inv.name)}<small>${l.inv.sku} · ~${l.inv.baseline_price_kes} each</small></div><div class="qty"><button data-m>−</button><span>${l.qty}</span><button data-p>+</button></div>`;
+    d.querySelector("[data-p]").onclick=()=>addItem(l.sku);
+    d.querySelector("[data-m]").onclick=()=>{ const last=items.filter(i=>i.sku===l.sku).pop(); items=items.filter(i=>i.uid!==last.uid); sel=null; commit("Remove "+l.inv.name); };
+    box.appendChild(d); } }
+  $("#estTotal").textContent=fmt(est); $("#ctStems").textContent=items.length; $("#sendBtn").disabled=!L.length;
+}
+function renderHistory(){
+  const box=$("#p-hist"); $("#ctHist").textContent=hist.length-1;
+  box.innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn sm" id="hhU" ${hIdx<1?"disabled":""}>↶ Undo</button><button class="btn sm" id="hhR" ${hIdx>=hist.length-1?"disabled":""}>↷ Redo</button><button class="btn sm" id="hhS" ${hIdx<1?"disabled":""}>Back to start</button></div><ul class="hist">${hist.map((h,i)=>({h,i})).reverse().map(({h,i})=>`<li data-i="${i}" class="${i===hIdx?"cur":i>hIdx?"fut":""}"><span class="no">${i}</span><span>${esc(h.label)}</span></li>`).join("")}</ul>`;
+  box.querySelectorAll("li").forEach(li=>li.onclick=()=>restore(+li.dataset.i));
+  $("#hhU").onclick=undo; $("#hhR").onclick=redo; $("#hhS").onclick=()=>restore(0);
+}
+function renderBar(){
+  $("#hUndo").disabled=hIdx<1; $("#hRedo").disabled=hIdx>=hist.length-1;
+  const has=!!sel; ["bRotL","bRotR","bSmall","bBig","bFlip","bBack","bFwd","bDup","bDel"].forEach(i=>$("#"+i).disabled=!has);
+  $("#bClear").disabled=!items.length; $("#bArrange").disabled=!items.length; $("#bPng").disabled=!items.length;
+}
+/* preset thumbnails */
+function renderThumbs(){
+  const wrap=$("#thumbs"); if(!wrap.children.length){
+    Object.keys(PRESETS).forEach(n=>{ const b=document.createElement("button"); b.className="th"; b.innerHTML=`<canvas width="184" height="184"></canvas><span>${n}</span><small>~${fmt(presetPrice(n))}</small>`; b.onclick=()=>applyPreset(n); b.dataset.n=n; wrap.appendChild(b); });
+  }
+  wrap.querySelectorAll(".th").forEach(b=>{ const c=b.querySelector("canvas"); render(c.getContext("2d"),184,"hd",false,buildPresetItems(b.dataset.n)); });
+}
+let uiT=0; function scheduleUI(){ clearTimeout(uiT); uiT=setTimeout(()=>{ renderThumbs(); renderAI(); },120); }
+function saveDraft(){ try{ localStorage.setItem("fibofleurs_draft",snapshot()); }catch(e){} }
+function refresh(redraw=true){
+  $("#empty").style.display=items.length?"none":"flex";
+  renderStems(); renderAI(); renderHistory(); renderBar(); saveDraft(); if(redraw) draw(); else draw();
+}
+
+/* ================= EXPORT ================= */
+async function ensureLoaded(tier){
+  const skus=[...new Set(items.map(i=>i.sku))];
+  await Promise.all(skus.map(s=>new Promise(res=>{ const im=getImg(s,tier); if(im._ok||im._err) return res(); const o1=im.onload,o2=im.onerror; im.onload=()=>{o1&&o1();res();}; im.onerror=()=>{o2&&o2();res();}; })));
+}
+async function renderToBlob(size,tier){
+  await ensureLoaded(tier);
+  for(const s of new Set(items.map(i=>i.sku))){ const im=getImg(s,tier); if(im._err){ imgCache[s+"|"+tier]=getImg(s,"hd"); } }
+  const c=document.createElement("canvas"); c.width=c.height=size; render(c.getContext("2d"),size,tier,false);
+  return new Promise((res,rej)=>{ try{ c.toBlob(b=>b?res(b):rej(new Error("toBlob failed")),"image/png"); }catch(e){rej(e);} });
+}
+function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+async function savePNG(size,tier,name){
+  try{ download(await renderToBlob(size,tier),name); }
+  catch(e){ toast("Could not export the picture. Open the studio through start-studio.bat (http://localhost:8000)."); }
+}
+
+/* ================= CHECKOUT ================= */
+const modalBg=$("#modalBg"), modal=$("#modal");
+const closeModal=()=>{modalBg.style.display="none"; modal.innerHTML="";};
+modalBg.addEventListener("click",e=>{ if(e.target===modalBg) closeModal(); });
+function openModal(html){ modal.innerHTML=html; modalBg.style.display="flex"; }
+
+let zoneChoice="Kilimani", chosen=null, proofBlob=null;
+const allZones=()=>[...new Set(SHOPS.flatMap(s=>Object.keys(s.delivery_fee_kes)))].sort();
+
+function quote(shop, L, zone){
+  const rows=[], missing=[]; let sub=0;
+  for(const l of L){ const s=shop.stems[l.sku];
+    if(!s||!s.in_stock){ missing.push(l.inv.name); continue; }
+    const t=s.price*l.qty; sub+=t; rows.push({sku:l.sku,name:l.inv.name,qty:l.qty,unit:s.price,total:t}); }
+  const del = zone==="Pickup" ? 0 : shop.delivery_fee_kes[zone];
+  const serves = del!==undefined;
+  const commission = Math.round(sub*shop.commission_pct/100 + (shop.lead_fee_kes||0));
+  return {shop,rows,missing,sub,del:del||0,serves,total:sub+(del||0),commission};
+}
+
+function openChooser(){
+  const L=lines(); if(!L.length) return;
+  const zones=["Pickup",...allZones()];
+  if(!zones.includes(zoneChoice)) zoneChoice=zones[1];
+  const qs=SHOPS.map(s=>quote(s,L,zoneChoice));
+  const ok=qs.filter(q=>!q.missing.length&&q.serves).sort((a,b)=>a.total-b.total);
+  const no=qs.filter(q=>q.missing.length||!q.serves);
+  const row=(q,i)=>`<div class="shop"><div class="logo">${q.shop.logo}</div>
+    <div class="info"><b>${q.shop.name}${q.shop.demo?'<span class="badge demo">demo</span>':''}${i===0&&ok.length>1?'<span class="badge">Lowest price</span>':''}</b>
+      <span>${q.shop.area} · ${zoneChoice==="Pickup"?"collect from shop":(q.del? "delivery "+fmt(q.del):"free delivery")}</span>
+      <details><summary style="cursor:pointer;color:var(--muted);font-size:12px">Price breakdown</summary><table>${q.rows.map(r=>`<tr><td>${r.qty}× ${r.name}</td><td>${fmt(r.total)}</td></tr>`).join("")}<tr><td>Delivery</td><td>${fmt(q.del)}</td></tr></table></details></div>
+    <div><div class="price">${fmt(q.total)}<small>for this exact bouquet</small></div><button class="btn primary sm" style="margin-top:6px;width:100%" data-shop="${q.shop.id}">Choose</button></div></div>`;
+  openModal(`<div class="hd"><h2>${SHOPS.length===1?'Confirm your florist':'Choose a florist'}</h2><button class="x" onclick="closeModal()">×</button></div>
+   <div class="bd"><div class="grid2" style="margin-bottom:12px"><div><label style="margin-top:0">Deliver to</label><select id="zoneSel">${zones.map(z=>`<option ${z===zoneChoice?"selected":""}>${z}</option>`).join("")}</select></div>
+   <div class="kv"><div><span>Stems</span><b>${L.reduce((a,l)=>a+l.qty,0)}</b></div><div><span>Shops that can make it</span><b>${ok.length} of ${SHOPS.length}</b></div></div></div>
+   ${ok.length? ok.map(row).join("") : '<div class="empty">No partner shop has every stem in stock for this area. Try another area or swap a stem.</div>'}
+   ${no.length? `<h3 style="margin:14px 0 6px">Not available for this bouquet</h3>${no.map(q=>`<div class="na"><b>${q.shop.name}</b> – ${!q.serves?"doesn’t deliver to "+zoneChoice:"out of stock: "+q.missing.join(", ")}</div>`).join("")}`:""}</div>`);
+  $("#zoneSel").onchange=e=>{zoneChoice=e.target.value;openChooser();};
+  modal.querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>{ chosen=quote(SHOPS.find(s=>s.id===b.dataset.shop),L,zoneChoice); openDetails(); });
+}
+$("#sendBtn").onclick=openChooser;
+
+function orderId(){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); return "FF-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase(); }
+function openDetails(){
+  const q=chosen, tomorrow=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  openModal(`<div class="hd"><h2>Order from ${q.shop.name}</h2><button class="x" onclick="closeModal()">×</button></div>
+  <div class="bd"><div class="kv"><div><span>Stems (${q.rows.reduce((a,r)=>a+r.qty,0)})</span><span>${fmt(q.sub)}</span></div><div><span>${zoneChoice==="Pickup"?"Pickup":"Delivery to "+zoneChoice}</span><span>${fmt(q.del)}</span></div><div><b>Total</b><b>${fmt(q.total)}</b></div></div>
+   <div class="grid2"><div><label>Your name</label><input type="text" id="cName" autocomplete="name"></div><div><label>Phone (M-Pesa)</label><input type="tel" id="cPhone" placeholder="07xx xxx xxx" autocomplete="tel"></div></div>
+   <label>${zoneChoice==="Pickup"?"Pickup note":"Delivery address / landmark"}</label><input type="text" id="cAddr" placeholder="e.g. Argwings Kodhek Rd, Apt 4B, ask for Wanjiru">
+   <div class="grid2"><div><label>Date</label><input type="date" id="cDate" value="${tomorrow}"></div><div><label>Message card (optional)</label><input type="text" id="cMsg" placeholder="Happy birthday!"></div></div>
+   <div style="font-size:12px;color:var(--muted);margin-top:12px">The shop receives your bouquet picture and exact stem list. Payment is arranged with the shop (WhatsApp or M-Pesa).</div></div>
+  <div class="ft"><button class="btn" id="bkBtn">← Back to shops</button><button class="btn" id="mpBtn">Pay with M-Pesa (STK Push · demo)</button><button class="btn primary" id="waBtn">Order via WhatsApp</button></div>`);
+  $("#bkBtn").onclick=openChooser;
+  $("#waBtn").onclick=()=>confirmOrder("whatsapp");
+  $("#mpBtn").onclick=()=>confirmOrder("mpesa");
+}
+
+async function buildOrder(channel){
+  const q=chosen;
+  let proof_name=null; proofBlob=null;
+  const id=orderId();
+  try{ proofBlob=await renderToBlob(2048,"4k"); proof_name=id+"-proof-2048.png"; }catch(e){ proofBlob=null; }
+  return {
+    order_id:id, created_at:new Date().toISOString(), channel,
+    shop:{id:q.shop.id,name:q.shop.name,area:q.shop.area,whatsapp:q.shop.whatsapp},
+    customer:{name:$("#cName").value.trim(),phone:$("#cPhone").value.trim(),address:$("#cAddr").value.trim(),date:$("#cDate").value,message:$("#cMsg").value.trim()},
+    delivery_zone:zoneChoice,
+    items:q.rows.map(r=>({sku:r.sku,name:r.name,qty:r.qty,unit_price_kes:r.unit,line_total_kes:r.total})),
+    layout:items.map(i=>({sku:i.sku,x:Math.round(i.x),y:Math.round(i.y),rot_deg:Math.round(i.rot*180/Math.PI),scale:+i.scale.toFixed(2),flip:i.flip})),
+    subtotal_kes:q.sub, delivery_fee_kes:q.del, total_kes:q.total,
+    commission_pct:q.shop.commission_pct, platform_fee_kes:q.commission,
+    proof_image:proof_name, status:"routed"
+  };
+}
+function waText(o){
+  const lines=o.items.map(i=>`${i.qty}× ${i.name}`).join("\n");
+  return `Hi ${o.shop.name}! I designed a bouquet on FiboFLEURS (order ${o.order_id}).\n\n${lines}\n\nTotal: ${fmt(o.total_kes)} (incl. ${o.delivery_zone==="Pickup"?"pickup":"delivery to "+o.delivery_zone})\nName: ${o.customer.name||"-"}\nPhone: ${o.customer.phone||"-"}\n${o.delivery_zone==="Pickup"?"Note":"Address"}: ${o.customer.address||"-"}\nDate: ${o.customer.date||"-"}${o.customer.message?"\nCard: "+o.customer.message:""}\n\nI'm sending the bouquet picture too.`;
+}
+function saveOrder(o){ const a=JSON.parse(localStorage.getItem("fibofleurs_orders")||"[]"); a.push(o); try{localStorage.setItem("fibofleurs_orders",JSON.stringify(a));}catch(e){} console.log("FiboFLEURS order payload",o); }
+
+async function confirmOrder(channel){
+  if(!$("#cName").value.trim()||!$("#cPhone").value.trim()){ toast("Please add your name and phone number"); return; }
+  const btns=modal.querySelectorAll("button"); btns.forEach(b=>b.disabled=true);
+  const o=await buildOrder(channel);
+  let srv=null, proofUrl="";
+  if(API_ON){
+    try{
+      const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shop_id:o.shop.id,zone:zoneChoice,channel,customer:o.customer,items:o.items.map(i=>({sku:i.sku,qty:i.qty})),layout:o.layout})});
+      const j=await r.json();
+      if(!r.ok){ toast(j.error||"Could not place the order"); btns.forEach(b=>b.disabled=false); return; }
+      srv=j;
+    }catch(e){ toast("Could not reach the server — check your connection and try again."); btns.forEach(b=>b.disabled=false); return; }
+    o.order_id=srv.order_id; o.items=srv.items; o.subtotal_kes=srv.subtotal_kes; o.delivery_fee_kes=srv.delivery_fee_kes; o.total_kes=srv.total_kes; o.platform_fee_kes=srv.platform_fee_kes; o.customer=srv.customer; o.proof_image=srv.order_id+"-proof-2048.png";
+    if(proofBlob){ try{ const pr=await fetch("/api/orders/"+srv.order_id+"/proof",{method:"POST",body:proofBlob}); const pj=await pr.json(); if(pj.ok&&!/localhost|127\.0\.0\.1/.test(pj.url)) proofUrl=location.origin+pj.url.replace(location.origin,""); }catch(e){} }
+  }
+  saveOrder(o);
+  const text=waText(o)+(proofUrl?"\nPicture: "+proofUrl:"");
+  if(channel==="whatsapp"){
+    const file=proofBlob?new File([proofBlob],o.proof_image,{type:"image/png"}):null;
+    let shared=false;
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text}); shared=true; }catch(e){} }
+    if(!shared) window.open("https://wa.me/"+o.shop.whatsapp+"?text="+encodeURIComponent(text),"_blank");
+  } else if(API_ON){
+    try{ const r=await fetch("/api/orders/"+o.order_id+"/stk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:o.customer.phone})}); const j=await r.json(); toast(j.message||(j.ok?"M-Pesa prompt sent":"M-Pesa unavailable")); }catch(e){ toast("M-Pesa request failed"); }
+  } else {
+    toast("DEMO: M-Pesa STK Push of "+fmt(o.total_kes)+" would be sent to "+o.customer.phone+" (start server.py to enable)");
+  }
+  openDone(o);
+}
+function openDone(o){
+  openModal(`<div class="hd"><h2>Order ${o.order_id} sent to ${o.shop.name}</h2><button class="x" onclick="closeModal()">×</button></div>
+  <div class="bd"><p style="margin-top:0">${o.channel==="whatsapp"?"WhatsApp opened with your order text. <b>Attach the bouquet picture</b> so the florist can match it.":"Payment request logged (demo)."}</p>
+  <div class="kv"><div><span>Order total</span><b>${fmt(o.total_kes)}</b></div><div><span>FiboFLEURS fee charged to shop (${o.commission_pct}%)</span><b>${fmt(o.platform_fee_kes)}</b></div></div>
+  <label>Order payload logged for billing</label><pre>${JSON.stringify(Object.assign({},o,{layout:"[…"+o.layout.length+" placements…]"}),null,2).replace(/</g,"&lt;")}</pre></div>
+  <div class="ft"><button class="btn" id="dlProof">Download 4K proof picture</button><button class="btn" id="dlJson">Download order JSON</button><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  $("#dlProof").onclick=()=>proofBlob?download(proofBlob,o.proof_image):toast("Proof could not be rendered here – use start-studio.bat");
+  $("#dlJson").onclick=()=>download(new Blob([JSON.stringify(o,null,2)],{type:"application/json"}),o.order_id+".json");
+}
+
+/* ================= ORDERS LOG ================= */
+$("#ordersBtn").onclick=()=>{
+  const a=JSON.parse(localStorage.getItem("fibofleurs_orders")||"[]");
+  const byShop={}; a.forEach(o=>{ const s=byShop[o.shop.name]||(byShop[o.shop.name]={n:0,gmv:0,fee:0}); s.n++; s.gmv+=o.total_kes; s.fee+=o.platform_fee_kes; });
+  openModal(`<div class="hd"><h2>Orders log · billing</h2><button class="x" onclick="closeModal()">×</button></div><div class="bd">
+  ${a.length?`<h3 style="margin-bottom:6px">Fees owed by shop</h3><table class="orders"><tr><th>Shop</th><th class="r">Orders</th><th class="r">Order value</th><th class="r">Platform fee</th></tr>${Object.entries(byShop).map(([n,s])=>`<tr><td>${n}</td><td class="r">${s.n}</td><td class="r">${fmt(s.gmv)}</td><td class="r"><b>${fmt(s.fee)}</b></td></tr>`).join("")}</table>
+  <h3 style="margin:16px 0 6px">All orders</h3><table class="orders"><tr><th>Order</th><th>Shop</th><th>Customer</th><th class="r">Total</th><th class="r">Fee</th></tr>${a.slice().reverse().map(o=>`<tr><td>${o.order_id}</td><td>${o.shop.name}</td><td>${o.customer.name}</td><td class="r">${fmt(o.total_kes)}</td><td class="r">${fmt(o.platform_fee_kes)}</td></tr>`).join("")}</table>`:'<div class="empty">No orders yet. Orders routed to a shop appear here with the fee FiboFLEURS bills that shop.</div>'}
+  </div><div class="ft">${a.length?'<button class="btn" id="clrLog">Clear log</button><button class="btn primary" id="dlLog">Download orders.json</button>':'<button class="btn" onclick="closeModal()">Close</button>'}</div>`);
+  if(a.length){ $("#dlLog").onclick=()=>download(new Blob([JSON.stringify(a,null,2)],{type:"application/json"}),"orders.json");
+    $("#clrLog").onclick=()=>{ if(confirm("Delete all logged orders?")){localStorage.removeItem("fibofleurs_orders");closeModal();} }; }
+};
+
+/* ================= INIT ================= */
+(async function init(){
+  const inv=await loadJSON("inventory.json","inventory-data"); let shops=null;
+  try{ const r=await fetch("/api/shops",{cache:"no-store"}); if(r.ok){ shops=await r.json(); API_ON=true; } }catch(e){}
+  if(!shops) shops=await loadJSON("shops.json","shops-data");
+  INV=inv.items; SHOPS=shops.shops;
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('embed')) document.body.classList.add('embed');
+  const lock=qp.get('shop');
+  if(lock){ const f=SHOPS.filter(s=>s.id===lock); if(f.length){ SHOPS=f; document.body.classList.add('locked'); } } INV.forEach(i=>{BYSKU[i.sku]=i; BYID[i.id]=i;});
+  let restored=false;
+  try{ const d=JSON.parse(localStorage.getItem("fibofleurs_draft")||"null"); if(d&&d.items&&d.items.length&&d.items.every(i=>BYSKU[i.sku])){ items=d.items; uidN=d.uidN||100; restored=true; } }catch(e){}
+  hist=[{label:restored?"Restored last session":"Blank table",data:snapshot(),t:Date.now()}]; hIdx=0;
+  INV.filter(i=>i.active).forEach(i=>getImg(i.sku));
+  items.forEach(i=>getImg(i.sku));
+  buildPalette(); renderThumbs(); refresh();
+  if(restored) toast("Restored your last bouquet");
+  window.__studio={get items(){return items;},get hist(){return hist;},applyPreset,addItem,openChooser,lines,undo,redo,askFibo,autoFill,restore,get hIdx(){return hIdx;}};
+})();
+
+</script>
+</body>
+</html>

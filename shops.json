@@ -1,0 +1,859 @@
+{
+  "_note": "DEMO DATA - fictional shops, placeholder WhatsApp numbers. Real shops supply name, area, whatsapp, logo, delivery_fee_kes and per-stem price/in_stock.",
+  "shops": [
+    {
+      "id": "demo-kilimani-blooms",
+      "name": "Demo \u00b7 Kilimani Blooms",
+      "area": "Kilimani",
+      "logo": "K",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Kilimani": 0,
+        "Westlands": 250,
+        "CBD": 300,
+        "Lavington": 300
+      },
+      "commission_pct": 10,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 175,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-ROS-003": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 120,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 205,
+          "in_stock": false
+        },
+        "FF-DAH-002": {
+          "price": 210,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 205,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 195,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 325,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 395,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 260,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 155,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 120,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 285,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-westlands-petal-co",
+      "name": "Demo \u00b7 Westlands Petal Co.",
+      "area": "Westlands",
+      "logo": "W",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Westlands": 0,
+        "Kilimani": 250,
+        "CBD": 300,
+        "Lavington": 300,
+        "Karen": 600
+      },
+      "commission_pct": 12,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 195,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 140,
+          "in_stock": false
+        },
+        "FF-ROS-003": {
+          "price": 145,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 135,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 230,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 220,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 220,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 215,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 370,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 470,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 280,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 95,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 65,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 160,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 130,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 330,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-cbd-flower-stall",
+      "name": "Demo \u00b7 CBD Flower Stall",
+      "area": "CBD",
+      "logo": "C",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "CBD": 0,
+        "Kilimani": 300,
+        "Westlands": 300
+      },
+      "commission_pct": 8,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 120,
+          "in_stock": true
+        },
+        "FF-ROS-003": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 180,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 290,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 380,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 205,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 130,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 70,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 35,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 270,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-kasarani-garden",
+      "name": "Demo \u00b7 Kasarani Garden",
+      "area": "Kasarani",
+      "logo": "G",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Kasarani": 0,
+        "CBD": 350,
+        "Westlands": 450
+      },
+      "commission_pct": 8,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 170,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-ROS-003": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 115,
+          "in_stock": false
+        },
+        "FF-DAH-001": {
+          "price": 215,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 185,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 200,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 180,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 315,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 360,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 235,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 140,
+          "in_stock": true
+        },
+        "FF-RAN-001": {
+          "price": 85,
+          "in_stock": false
+        },
+        "FF-RAN-002": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 80,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 115,
+          "in_stock": false
+        },
+        "FF-DEL-001": {
+          "price": 90,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 100,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-HEL-001": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 50,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 35,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 40,
+          "in_stock": false
+        },
+        "FF-EUC-002": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 45,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 40,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 135,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-WRP-003": {
+          "price": 150,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 260,
+          "in_stock": true
+        }
+      }
+    },
+    {
+      "id": "demo-karen-atelier",
+      "name": "Demo \u00b7 Karen Atelier",
+      "area": "Karen",
+      "logo": "A",
+      "whatsapp": "254700000000",
+      "mpesa_till": "000000",
+      "delivery_fee_kes": {
+        "Karen": 0,
+        "Lavington": 400,
+        "Kilimani": 600,
+        "Westlands": 600
+      },
+      "commission_pct": 15,
+      "lead_fee_kes": 0,
+      "demo": true,
+      "stems": {
+        "FF-ROS-001": {
+          "price": 215,
+          "in_stock": true
+        },
+        "FF-ROS-002": {
+          "price": 160,
+          "in_stock": false
+        },
+        "FF-ROS-003": {
+          "price": 145,
+          "in_stock": true
+        },
+        "FF-ROS-004": {
+          "price": 150,
+          "in_stock": true
+        },
+        "FF-ROS-005": {
+          "price": 150,
+          "in_stock": true
+        },
+        "FF-DAH-001": {
+          "price": 270,
+          "in_stock": true
+        },
+        "FF-DAH-002": {
+          "price": 260,
+          "in_stock": true
+        },
+        "FF-DAH-003": {
+          "price": 255,
+          "in_stock": true
+        },
+        "FF-DAH-004": {
+          "price": 280,
+          "in_stock": true
+        },
+        "FF-PAE-001": {
+          "price": 445,
+          "in_stock": true
+        },
+        "FF-HYD-001": {
+          "price": 555,
+          "in_stock": true
+        },
+        "FF-VAN-001": {
+          "price": 305,
+          "in_stock": true
+        },
+        "FF-ZAN-001": {
+          "price": 190,
+          "in_stock": false
+        },
+        "FF-RAN-001": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-RAN-002": {
+          "price": 115,
+          "in_stock": true
+        },
+        "FF-RAN-003": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-EUS-001": {
+          "price": 105,
+          "in_stock": true
+        },
+        "FF-EUS-002": {
+          "price": 110,
+          "in_stock": true
+        },
+        "FF-GER-001": {
+          "price": 85,
+          "in_stock": true
+        },
+        "FF-COS-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-GEN-001": {
+          "price": 160,
+          "in_stock": true
+        },
+        "FF-DEL-001": {
+          "price": 125,
+          "in_stock": true
+        },
+        "FF-DEL-002": {
+          "price": 130,
+          "in_stock": true
+        },
+        "FF-CEN-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-TWE-001": {
+          "price": 115,
+          "in_stock": false
+        },
+        "FF-HEL-001": {
+          "price": 135,
+          "in_stock": true
+        },
+        "FF-CHR-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-CHR-002": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-GYP-001": {
+          "price": 75,
+          "in_stock": true
+        },
+        "FF-ASP-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-EUC-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-EUC-002": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-OLE-001": {
+          "price": 60,
+          "in_stock": true
+        },
+        "FF-RUS-001": {
+          "price": 55,
+          "in_stock": true
+        },
+        "FF-WRP-001": {
+          "price": 205,
+          "in_stock": true
+        },
+        "FF-WRP-002": {
+          "price": 145,
+          "in_stock": false
+        },
+        "FF-WRP-003": {
+          "price": 195,
+          "in_stock": true
+        },
+        "FF-VES-001": {
+          "price": 385,
+          "in_stock": true
+        }
+      }
+    }
+  ]
+}

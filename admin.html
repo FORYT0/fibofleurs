@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FiboFLEURS Admin</title>
+<style>
+body{font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#fafafa;color:#171717}
+header{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 22px;display:flex;gap:14px;align-items:center}
+.brand{font-family:Georgia,serif;font-size:20px}.brand b{color:#b13f5a}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:14px 16px}
+.card small{color:#737373;display:block}.card b{font-size:22px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#737373;margin:26px 0 8px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;border-bottom:1px solid #eee;text-align:left;font-size:13px}th{background:#fafafa;color:#737373;font-weight:600}
+td.r,th.r{text-align:right}
+button{font:inherit;border:1px solid #ddd;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}button.p{background:#171717;color:#fff;border-color:#171717}
+input{font:inherit;padding:7px 9px;border:1px solid #ddd;border-radius:8px}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:#eee}.tag.ok{background:#e5f3ea;color:#2f6b4f}.tag.warn{background:#fff1dd;color:#a65a14}.tag.bad{background:#fde8e8;color:#b02a2a}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:14px}
+pre{background:#1f1b18;color:#e9e1d8;padding:12px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+#login{max-width:340px;margin:90px auto;background:#fff;padding:24px;border:1px solid #e5e5e5;border-radius:14px}
+</style></head><body>
+<div id="login"><div class="brand" style="margin-bottom:12px">Fibo<b>FLEURS</b> admin</div><input id="pw" type="password" placeholder="Admin password" style="width:100%;margin-bottom:10px"><button class="p" id="go" style="width:100%">Sign in</button><div id="err" style="color:#b02a2a;margin-top:8px"></div></div>
+<div id="app" style="display:none">
+<header><div class="brand">Fibo<b>FLEURS</b> <span style="font-size:13px;color:#737373">admin</span></div><div style="flex:1"></div><span id="mp" class="tag"></span><button id="csv">Export orders CSV</button><button id="out">Sign out</button></header>
+<main><div class="cards" id="cards"></div>
+<h2>Partner shops</h2><div id="shops"></div>
+<h2>Add a partner shop</h2><div class="form"><input id="nId" placeholder="shop-id (e.g. purpink)"><input id="nName" placeholder="Shop name"><input id="nArea" placeholder="Area (e.g. Westlands)"><input id="nWa" placeholder="WhatsApp (07xx…)"><input id="nComm" placeholder="Commission % (10)" value="10"><input id="nFee" placeholder="Flat lead fee KES (0)" value="0"><input id="nDel" placeholder='Delivery: {"Westlands":250,"Pickup":0}' style="grid-column:span 2"><button class="p" id="add" style="grid-column:span 4">Create shop</button></div><pre id="created" style="display:none"></pre>
+<h2>Recent orders</h2><div id="orders"></div></main></div>
+<script>
+const $=s=>document.querySelector(s); let PW=sessionStorage.getItem("ffadmin")||"";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const K=n=>"KES "+Math.round(n).toLocaleString("en-KE");
+async function api(path,body){ const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Admin":PW,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.status); return j; }
+async function load(){
+  try{ const d=await api("/api/admin/overview"); $("#login").style.display="none"; $("#app").style.display="block"; sessionStorage.setItem("ffadmin",PW);
+    const bill=d.shops.reduce((a,s)=>a+s.billable,0), owed=d.shops.reduce((a,s)=>a+s.owed,0), gmv=d.orders.filter(o=>o.status!=="cancelled").reduce((a,o)=>a+o.total,0);
+    $("#mp").textContent="M-Pesa: "+(d.mpesa?"live":"demo"); $("#mp").className="tag "+(d.mpesa?"ok":"warn");
+    $("#cards").innerHTML=[["Orders",d.orders.length],["Order value (shown)",K(gmv)],["Fees earned (confirmed)",K(bill)],["Fees awaiting payment",K(owed)]].map(([a,b])=>`<div class="card"><small>${a}</small><b>${b}</b></div>`).join("");
+    $("#shops").innerHTML=`<table><tr><th>Shop</th><th>Area</th><th class="r">Stems priced</th><th class="r">Orders</th><th class="r">Fee %</th><th class="r">Fees owed</th><th></th></tr>${d.shops.map(s=>`<tr><td><b>${esc(s.name)}</b> ${s.demo?'<span class="tag warn">demo</span>':''} ${s.active?'':'<span class="tag bad">disabled</span>'}<br><small>${esc(s.id)}</small></td><td>${esc(s.area)}</td><td class="r">${s.stems_priced}</td><td class="r">${s.orders}</td><td class="r">${s.commission_pct}%</td><td class="r"><b>${K(s.owed)}</b></td><td class="r"><button data-settle="${s.id}" ${s.owed?'':'disabled'}>Mark fees paid</button> <button data-tog="${s.id}" data-a="${s.active?0:1}">${s.active?'Disable':'Enable'}</button> <button data-key="${s.id}">New portal key</button></td></tr>`).join("")}</table>`;
+    $("#orders").innerHTML=`<table><tr><th>Order</th><th>When</th><th>Shop</th><th>Customer</th><th class="r">Total</th><th class="r">Fee</th><th>Status</th></tr>${d.orders.map(o=>`<tr><td>${o.id}</td><td>${new Date(o.created*1000).toLocaleString()}</td><td>${esc(o.shop_id)}</td><td>${esc(o.customer.name)}<br><small>${esc(o.customer.phone)}</small></td><td class="r">${K(o.total)}</td><td class="r">${K(o.fee)}${o.settled?' ✓':''}</td><td><span class="tag ${o.status==='delivered'?'ok':o.status==='cancelled'?'bad':o.status==='confirmed'?'ok':'warn'}">${o.status}</span></td></tr>`).join("")||'<tr><td colspan="7" style="text-align:center;color:#737373">No orders yet</td></tr>'}</table>`;
+    document.querySelectorAll("[data-settle]").forEach(b=>b.onclick=async()=>{ if(confirm("Mark all confirmed fees for this shop as paid?")){ await api("/api/admin/settle",{shop_id:b.dataset.settle}); load(); } });
+    document.querySelectorAll("[data-tog]").forEach(b=>b.onclick=async()=>{ await api("/api/admin/shop-update",{id:b.dataset.tog,active:b.dataset.a==="1"}); load(); });
+    document.querySelectorAll("[data-key]").forEach(b=>b.onclick=async()=>{ if(!confirm("Issue a new portal key? The old one stops working.")) return; const j=await api("/api/admin/shop-update",{id:b.dataset.key,reset_key:true}); $("#created").style.display="block"; $("#created").textContent="New portal key for "+b.dataset.key+":\n"+j.portal_key+"\n\nPortal: "+location.origin+"/portal.html?shop="+b.dataset.key; });
+  }catch(e){ $("#err").textContent=e.message; sessionStorage.removeItem("ffadmin"); }
+}
+$("#go").onclick=()=>{ PW=$("#pw").value; load(); }; $("#pw").onkeydown=e=>{ if(e.key==="Enter") $("#go").click(); };
+$("#out").onclick=()=>{ sessionStorage.removeItem("ffadmin"); location.reload(); };
+$("#csv").onclick=async()=>{ const r=await fetch("/api/admin/orders.csv",{headers:{"X-Admin":PW}}); const b=await r.blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="fibofleurs-orders.csv"; a.click(); };
+$("#add").onclick=async()=>{ try{ let del; try{ del=JSON.parse($("#nDel").value||'{"Pickup":0}'); }catch(e){ alert("Delivery must be JSON"); return; }
+  const j=await api("/api/admin/shops",{id:$("#nId").value,name:$("#nName").value,area:$("#nArea").value,whatsapp:$("#nWa").value,commission_pct:+$("#nComm").value,lead_fee_kes:+$("#nFee").value,delivery_fee_kes:del});
+  $("#created").style.display="block"; $("#created").textContent="Shop created. Send the shop ONLY the portal link + key (the key is shown once):\n\nPortal: "+j.portal_url+"\nKey: "+j.portal_key+"\n\nWebsite embed:\n"+j.embed+"\n\nInstagram link-in-bio:\n"+j.link_in_bio; load(); }catch(e){ alert(e.message); } };
+if(PW) load();
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FiboFLEURS Shop Portal</title>
+<style>
+body{font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#fafafa;color:#171717}
+header{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 22px;display:flex;gap:14px;align-items:center;position:sticky;top:0;z-index:2}
+.brand{font-family:Georgia,serif;font-size:20px}.brand b{color:#b13f5a}
+main{max-width:980px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{border:1px solid #ddd;background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit}.tabs button.on{background:#171717;color:#fff;border-color:#171717}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden}
+th,td{padding:8px 12px;border-bottom:1px solid #eee;text-align:left;font-size:13px;vertical-align:middle}th{background:#fafafa;color:#737373}
+td img{width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:8px}
+input[type=number]{width:90px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font:inherit}
+button.b{font:inherit;border:1px solid #ddd;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}button.p{background:#b13f5a;color:#fff;border-color:#b13f5a}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:#eee}.tag.ok{background:#e5f3ea;color:#2f6b4f}.tag.warn{background:#fff1dd;color:#a65a14}.tag.bad{background:#fde8e8;color:#b02a2a}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+#login{max-width:360px;margin:90px auto;background:#fff;padding:24px;border:1px solid #e5e5e5;border-radius:14px}
+input[type=password],input[type=text]{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font:inherit}
+</style></head><body>
+<div id="login"><div class="brand" style="margin-bottom:12px">Fibo<b>FLEURS</b> shop portal</div><input id="key" type="password" placeholder="Your portal key" style="margin-bottom:10px"><button class="b p" id="go" style="width:100%">Open</button><div id="err" style="color:#b02a2a;margin-top:8px"></div></div>
+<div id="app" style="display:none"><header><div class="brand">Fibo<b>FLEURS</b></div><div id="who" style="flex:1"></div></header>
+<main><div class="tabs"><button class="on" data-t="orders">Orders</button><button data-t="stems">My prices &amp; stock</button></div>
+<div id="orders"></div>
+<div id="stems" style="display:none"><div class="bar"><button class="b p" id="save">Save changes</button><span id="saved" style="color:#2f6b4f"></span><span style="color:#737373">Only stems that are in stock <i>and</i> priced will be offered to customers.</span></div><div id="stemTable"></div></div></main></div>
+<script>
+const $=s=>document.querySelector(s), SID=new URLSearchParams(location.search).get("shop")||""; let KEY=sessionStorage.getItem("ffkey_"+SID)||"", INV=[], ST={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); const K=n=>"KES "+Math.round(n).toLocaleString("en-KE");
+async function api(p,body){ const r=await fetch("/api/shop/"+encodeURIComponent(SID)+"/"+p,{method:body?"POST":"GET",headers:{"X-Shop-Key":KEY,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.status); return j; }
+async function open_(){ try{ const d=await api("stems"); INV=d.inventory; ST=d.stems; $("#login").style.display="none"; $("#app").style.display="block"; sessionStorage.setItem("ffkey_"+SID,KEY); $("#who").innerHTML=`<b>${esc(d.shop.name)}</b> <span style="color:#737373">· ${esc(d.shop.area)} · platform fee ${d.shop.commission_pct}% on confirmed orders</span>`; drawStems(); loadOrders(); }catch(e){ $("#err").textContent="That key didn't work."; sessionStorage.removeItem("ffkey_"+SID); } }
+function drawStems(){ $("#stemTable").innerHTML=`<table><tr><th>Stem</th><th>Reference</th><th>Your price (KES)</th><th>In stock</th></tr>${INV.map(i=>{ const s=ST[i.sku]||{price:"",in_stock:false}; return `<tr><td><img src="/${i.files.hd}" alt="">${esc(i.name)}</td><td>${i.baseline_price_kes}</td><td><input type="number" min="1" step="5" data-p="${i.sku}" value="${s.price}"></td><td><input type="checkbox" data-s="${i.sku}" ${s.in_stock?"checked":""}></td></tr>`; }).join("")}</table>`; }
+$("#save").onclick=async()=>{ const st={}; document.querySelectorAll("[data-p]").forEach(el=>{ const sku=el.dataset.p, pr=parseFloat(el.value), on=document.querySelector(`[data-s="${sku}"]`).checked; if(pr>0) st[sku]={price:pr,in_stock:on}; }); try{ await api("stems",{stems:st}); $("#saved").textContent="Saved ✓"; setTimeout(()=>$("#saved").textContent="",2500); }catch(e){ alert(e.message); } };
+async function loadOrders(){ const d=await api("orders"); $("#orders").innerHTML=d.orders.length?`<table><tr><th>Order</th><th>Customer</th><th>Bouquet</th><th>Total</th><th>Status</th><th></th></tr>${d.orders.map(o=>`<tr><td>${o.id}<br><small>${new Date(o.created*1000).toLocaleString()}</small></td><td>${esc(o.customer.name)}<br><a href="https://wa.me/${esc(o.customer.phone)}" target="_blank">${esc(o.customer.phone)}</a><br><small>${esc(o.zone)} · ${esc(o.customer.address)}<br>${esc(o.customer.date)}</small>${o.customer.message?`<br><small>Card: ${esc(o.customer.message)}</small>`:""}</td><td>${o.items.map(i=>i.qty+"× "+esc(i.name)).join("<br>")}${o.has_proof?`<br><a href="/proof/${o.id}.png" target="_blank">View picture</a>`:""}</td><td>${K(o.total)}</td><td><span class="tag ${o.status==="routed"?"warn":o.status==="cancelled"?"bad":"ok"}">${o.status}</span></td><td>${o.settled?"":["routed"].includes(o.status)?`<button class="b p" data-c="${o.id}" data-s="confirmed">Confirm</button> <button class="b" data-c="${o.id}" data-s="cancelled">Decline</button>`:o.status==="confirmed"?`<button class="b p" data-c="${o.id}" data-s="delivered">Mark delivered</button>`:""}</td></tr>`).join("")}</table>`:'<p style="color:#737373">No orders yet. They appear here as customers choose your shop.</p>';
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{ try{ await api("order-status",{order_id:b.dataset.c,status:b.dataset.s}); loadOrders(); }catch(e){ alert(e.message); } }); }
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); $("#orders").style.display=b.dataset.t==="orders"?"block":"none"; $("#stems").style.display=b.dataset.t==="stems"?"block":"none"; });
+$("#go").onclick=()=>{ KEY=$("#key").value.trim(); open_(); }; $("#key").onkeydown=e=>{ if(e.key==="Enter") $("#go").click(); };
+if(KEY) open_();
+</script></body></html>

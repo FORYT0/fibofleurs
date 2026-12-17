@@ -1,0 +1,565 @@
+{
+  "_note": "diameter_mm and baseline_price_kes are PLACEHOLDERS - calibrate against real stems. Items with active=false are hidden from the picker.",
+  "items": [
+    {
+      "sku": "FF-ROS-001",
+      "id": "rosa-blush-garden",
+      "name": "Garden Rose \u00b7 Blush",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 85,
+      "baseline_price_kes": 180,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-blush-garden.webp",
+        "4k": "botanical-assets/4k/rosa-blush-garden.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-002",
+      "id": "rosa-deep-red",
+      "name": "Rose \u00b7 Deep Red",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 70,
+      "baseline_price_kes": 130,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-deep-red.webp",
+        "4k": "botanical-assets/4k/rosa-deep-red.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-003",
+      "id": "rosa-cinnamon",
+      "name": "Rose \u00b7 Cinnamon",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-cinnamon.webp",
+        "4k": "botanical-assets/4k/rosa-cinnamon.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-004",
+      "id": "rosa-caramel",
+      "name": "Rose \u00b7 Caramel",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-caramel.webp",
+        "4k": "botanical-assets/4k/rosa-caramel.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-005",
+      "id": "rosa-warm-cream",
+      "name": "Rose \u00b7 Warm Cream",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-warm-cream.webp",
+        "4k": "botanical-assets/4k/rosa-warm-cream.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-001",
+      "id": "dahlia-burgundy-hero",
+      "name": "Dahlia \u00b7 Burgundy (Hero)",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 120,
+      "baseline_price_kes": 220,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-burgundy-hero.webp",
+        "4k": "botanical-assets/4k/dahlia-burgundy-hero.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-002",
+      "id": "dahlia-burgundy",
+      "name": "Dahlia \u00b7 Burgundy",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 105,
+      "baseline_price_kes": 200,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-burgundy.webp",
+        "4k": "botanical-assets/4k/dahlia-burgundy.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-003",
+      "id": "dahlia-deep-magenta",
+      "name": "Dahlia \u00b7 Deep Magenta",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 105,
+      "baseline_price_kes": 200,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-deep-magenta.webp",
+        "4k": "botanical-assets/4k/dahlia-deep-magenta.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DAH-004",
+      "id": "dahlia-ivory",
+      "name": "Dahlia \u00b7 Ivory",
+      "family": "DAH",
+      "layer_role": "focal",
+      "diameter_mm": 105,
+      "baseline_price_kes": 200,
+      "files": {
+        "hd": "botanical-assets/hd/dahlia-ivory.webp",
+        "4k": "botanical-assets/4k/dahlia-ivory.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-PAE-001",
+      "id": "paeonia-soft-white",
+      "name": "Peony \u00b7 Soft White",
+      "family": "PAE",
+      "layer_role": "focal",
+      "diameter_mm": 130,
+      "baseline_price_kes": 350,
+      "files": {
+        "hd": "botanical-assets/hd/paeonia-soft-white.webp",
+        "4k": "botanical-assets/4k/paeonia-soft-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HYD-001",
+      "id": "hydrangea-pure-white",
+      "name": "Hydrangea \u00b7 Pure White",
+      "family": "HYD",
+      "layer_role": "focal",
+      "diameter_mm": 150,
+      "baseline_price_kes": 400,
+      "files": {
+        "hd": "botanical-assets/hd/hydrangea-pure-white.webp",
+        "4k": "botanical-assets/4k/hydrangea-pure-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-VAN-001",
+      "id": "vanda-amethyst",
+      "name": "Orchid (Vanda) \u00b7 Amethyst",
+      "family": "VAN",
+      "layer_role": "focal",
+      "diameter_mm": 75,
+      "baseline_price_kes": 250,
+      "files": {
+        "hd": "botanical-assets/hd/vanda-amethyst.webp",
+        "4k": "botanical-assets/4k/vanda-amethyst.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ZAN-001",
+      "id": "zantedeschia-aubergine",
+      "name": "Calla Lily \u00b7 Aubergine",
+      "family": "ZAN",
+      "layer_role": "focal",
+      "diameter_mm": 85,
+      "baseline_price_kes": 160,
+      "files": {
+        "hd": "botanical-assets/hd/zantedeschia-aubergine.webp",
+        "4k": "botanical-assets/4k/zantedeschia-aubergine.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RAN-001",
+      "id": "ranunculus-peach-pink",
+      "name": "Ranunculus \u00b7 Peach Pink",
+      "family": "RAN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/ranunculus-peach-pink.webp",
+        "4k": "botanical-assets/4k/ranunculus-peach-pink.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RAN-002",
+      "id": "ranunculus-soft-pink",
+      "name": "Ranunculus \u00b7 Soft Pink",
+      "family": "RAN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/ranunculus-soft-pink.webp",
+        "4k": "botanical-assets/4k/ranunculus-soft-pink.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RAN-003",
+      "id": "ranunculus-vanilla",
+      "name": "Ranunculus \u00b7 Vanilla",
+      "family": "RAN",
+      "layer_role": "secondary",
+      "diameter_mm": 72,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/ranunculus-vanilla.webp",
+        "4k": "botanical-assets/4k/ranunculus-vanilla.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUS-001",
+      "id": "eustoma-pale-peach",
+      "name": "Eustoma \u00b7 Pale Peach",
+      "family": "EUS",
+      "layer_role": "secondary",
+      "diameter_mm": 65,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/eustoma-pale-peach.webp",
+        "4k": "botanical-assets/4k/eustoma-pale-peach.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUS-002",
+      "id": "eustoma-deep-violet",
+      "name": "Eustoma \u00b7 Deep Violet",
+      "family": "EUS",
+      "layer_role": "secondary",
+      "diameter_mm": 65,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/eustoma-deep-violet.webp",
+        "4k": "botanical-assets/4k/eustoma-deep-violet.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GER-001",
+      "id": "gerbera-sunshine",
+      "name": "Gerbera \u00b7 Sunshine",
+      "family": "GER",
+      "layer_role": "secondary",
+      "diameter_mm": 90,
+      "baseline_price_kes": 70,
+      "files": {
+        "hd": "botanical-assets/hd/gerbera-sunshine.webp",
+        "4k": "botanical-assets/4k/gerbera-sunshine.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-COS-001",
+      "id": "cosmos-chocolate",
+      "name": "Cosmos \u00b7 Chocolate",
+      "family": "COS",
+      "layer_role": "secondary",
+      "diameter_mm": 55,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/cosmos-chocolate.webp",
+        "4k": "botanical-assets/4k/cosmos-chocolate.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GEN-001",
+      "id": "gentiana-royal-blue",
+      "name": "Gentian \u00b7 Royal Blue",
+      "family": "GEN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/gentiana-royal-blue.webp",
+        "4k": "botanical-assets/4k/gentiana-royal-blue.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DEL-001",
+      "id": "delphinium-indigo",
+      "name": "Delphinium \u00b7 Indigo",
+      "family": "DEL",
+      "layer_role": "secondary",
+      "diameter_mm": 75,
+      "baseline_price_kes": 100,
+      "files": {
+        "hd": "botanical-assets/hd/delphinium-indigo.webp",
+        "4k": "botanical-assets/4k/delphinium-indigo.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-DEL-002",
+      "id": "delphinium-azure",
+      "name": "Delphinium \u00b7 Azure",
+      "family": "DEL",
+      "layer_role": "secondary",
+      "diameter_mm": 75,
+      "baseline_price_kes": 100,
+      "files": {
+        "hd": "botanical-assets/hd/delphinium-azure.webp",
+        "4k": "botanical-assets/4k/delphinium-azure.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CEN-001",
+      "id": "centaurea-cornflower-blue",
+      "name": "Cornflower \u00b7 Blue",
+      "family": "CEN",
+      "layer_role": "secondary",
+      "diameter_mm": 55,
+      "baseline_price_kes": 50,
+      "files": {
+        "hd": "botanical-assets/hd/centaurea-cornflower-blue.webp",
+        "4k": "botanical-assets/4k/centaurea-cornflower-blue.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-TWE-001",
+      "id": "tweedia-sky-blue",
+      "name": "Tweedia \u00b7 Sky Blue",
+      "family": "TWE",
+      "layer_role": "secondary",
+      "diameter_mm": 50,
+      "baseline_price_kes": 90,
+      "files": {
+        "hd": "botanical-assets/hd/tweedia-sky-blue.webp",
+        "4k": "botanical-assets/4k/tweedia-sky-blue.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HEL-001",
+      "id": "helleborus-leaf-green",
+      "name": "Hellebore \u00b7 Leaf Green",
+      "family": "HEL",
+      "layer_role": "secondary",
+      "diameter_mm": 65,
+      "baseline_price_kes": 110,
+      "files": {
+        "hd": "botanical-assets/hd/helleborus-leaf-green.webp",
+        "4k": "botanical-assets/4k/helleborus-leaf-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CHR-001",
+      "id": "chrysanthemum-rich-green",
+      "name": "Chrysanthemum \u00b7 Rich Green",
+      "family": "CHR",
+      "layer_role": "secondary",
+      "diameter_mm": 60,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/chrysanthemum-rich-green.webp",
+        "4k": "botanical-assets/4k/chrysanthemum-rich-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CHR-002",
+      "id": "chrysanthemum-apple-green",
+      "name": "Chrysanthemum \u00b7 Apple Green",
+      "family": "CHR",
+      "layer_role": "secondary",
+      "diameter_mm": 60,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/chrysanthemum-apple-green.webp",
+        "4k": "botanical-assets/4k/chrysanthemum-apple-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GYP-001",
+      "id": "gypsophila-sprig-aerial",
+      "name": "Gypsophila \u00b7 Sprig",
+      "family": "GYP",
+      "layer_role": "filler",
+      "diameter_mm": 140,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/gypsophila-sprig-aerial.webp",
+        "4k": "botanical-assets/4k/gypsophila-sprig-aerial.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ASP-001",
+      "id": "asparagus-plumosa-aerial",
+      "name": "Asparagus Fern \u00b7 Plumosa",
+      "family": "ASP",
+      "layer_role": "foliage",
+      "diameter_mm": 180,
+      "baseline_price_kes": 40,
+      "files": {
+        "hd": "botanical-assets/hd/asparagus-plumosa-aerial.webp",
+        "4k": "botanical-assets/4k/asparagus-plumosa-aerial.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUC-001",
+      "id": "eucalyptus-silver-dollar",
+      "name": "Eucalyptus \u00b7 Silver Dollar",
+      "family": "EUC",
+      "layer_role": "foliage",
+      "diameter_mm": 150,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/eucalyptus-silver-dollar.webp",
+        "4k": "botanical-assets/4k/eucalyptus-silver-dollar.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUC-002",
+      "id": "eucalyptus-seeded",
+      "name": "Eucalyptus \u00b7 Seeded",
+      "family": "EUC",
+      "layer_role": "foliage",
+      "diameter_mm": 130,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
+        "4k": "botanical-assets/4k/eucalyptus-seeded.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-OLE-001",
+      "id": "olea-olive",
+      "name": "Olive Branch",
+      "family": "OLE",
+      "layer_role": "foliage",
+      "diameter_mm": 150,
+      "baseline_price_kes": 50,
+      "files": {
+        "hd": "botanical-assets/hd/olea-olive.webp",
+        "4k": "botanical-assets/4k/olea-olive.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-RUS-001",
+      "id": "ruscus-italian",
+      "name": "Ruscus \u00b7 Italian",
+      "family": "RUS",
+      "layer_role": "foliage",
+      "diameter_mm": 140,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/ruscus-italian.webp",
+        "4k": "botanical-assets/4k/ruscus-italian.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WRP-001",
+      "id": "wrap-ivory-linen",
+      "name": "Wrap \u00b7 Ivory Linen",
+      "family": "WRP",
+      "layer_role": "wrap",
+      "diameter_mm": 380,
+      "baseline_price_kes": 150,
+      "files": {
+        "hd": "botanical-assets/hd/wrap-ivory-linen.webp",
+        "4k": "botanical-assets/4k/wrap-ivory-linen.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WRP-002",
+      "id": "wrap-natural-kraft",
+      "name": "Wrap \u00b7 Natural Kraft",
+      "family": "WRP",
+      "layer_role": "wrap",
+      "diameter_mm": 380,
+      "baseline_price_kes": 120,
+      "files": {
+        "hd": "botanical-assets/hd/wrap-natural-kraft.webp",
+        "4k": "botanical-assets/4k/wrap-natural-kraft.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WRP-003",
+      "id": "wrap-charcoal-slate",
+      "name": "Wrap \u00b7 Charcoal Slate",
+      "family": "WRP",
+      "layer_role": "wrap",
+      "diameter_mm": 380,
+      "baseline_price_kes": 150,
+      "files": {
+        "hd": "botanical-assets/hd/wrap-charcoal-slate.webp",
+        "4k": "botanical-assets/4k/wrap-charcoal-slate.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-VES-001",
+      "id": "vessel-clear-glass",
+      "name": "Vase \u00b7 Clear Glass",
+      "family": "VES",
+      "layer_role": "vessel",
+      "diameter_mm": 220,
+      "baseline_price_kes": 300,
+      "files": {
+        "hd": "botanical-assets/hd/vessel-clear-glass.webp",
+        "4k": "botanical-assets/4k/vessel-clear-glass.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-GYP-002",
+      "id": "gypsophila-million-star",
+      "name": "Gypsophila \u00b7 Full Crown (legacy)",
+      "family": "GYP",
+      "layer_role": "filler",
+      "diameter_mm": 180,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/gypsophila-million-star.webp",
+        "4k": "botanical-assets/4k/gypsophila-million-star.png"
+      },
+      "active": false
+    },
+    {
+      "sku": "FF-ASP-002",
+      "id": "asparagus-plumosa",
+      "name": "Asparagus Fern \u00b7 Flat (legacy)",
+      "family": "ASP",
+      "layer_role": "foliage",
+      "diameter_mm": 170,
+      "baseline_price_kes": 40,
+      "files": {
+        "hd": "botanical-assets/hd/asparagus-plumosa.webp",
+        "4k": "botanical-assets/4k/asparagus-plumosa.png"
+      },
+      "active": false
+    }
+  ]
+}
