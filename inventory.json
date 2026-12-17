@@ -795,6 +795,20 @@
         "4k": "botanical-assets/4k/rosa-pure-white.png"
       },
       "active": true
+    },
+    {
+      "sku": "FF-ROS-008",
+      "id": "rosa-orange-bright",
+      "name": "Rose \u00b7 Bright Orange",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 65,
+      "baseline_price_kes": 130,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-orange-bright.webp",
+        "4k": "botanical-assets/4k/rosa-orange-bright.png"
+      },
+      "active": true
     }
   ]
 }
