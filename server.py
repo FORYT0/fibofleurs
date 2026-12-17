@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """FiboFLEURS server - zero dependencies (Python 3.9+).
 Run:  py server.py        (then open http://localhost:8000/fibofleurs-studio.html)
-Env:  ADMIN_PASSWORD (required for /admin), PORT, PUBLIC_URL,
+Env:  ADMIN_PASSWORD (required for /admin, 12+ chars), PORT, PUBLIC_URL,
+      ALLOWED_ORIGINS (comma list, e.g. https://fibofleur.vercel.app; default: same-origin only), TRUST_PROXY=1 (behind Caddy/nginx),
       MPESA_ENV=sandbox|production, MPESA_KEY, MPESA_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY (optional, enables real STK Push)
 """
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sqlite3, sys, threading, time, urllib.request, urllib.parse
@@ -11,9 +12,40 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data"); os.makedirs(os.path.join(DATA, "proofs"), exist_ok=True)
 DB_PATH = os.path.join(DATA, "fibofleurs.db")
 PORT = int(os.environ.get("PORT", "8000"))
+BIND = os.environ.get("BIND", "0.0.0.0")   # use 127.0.0.1 when a reverse proxy (Caddy) is in front
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
-PUBLIC_FILES = {"favicon.ico","favicon-32.png","apple-touch-icon.png","icon-192.png","icon-512.png","fibofleurs-studio.html","fibofleurs-embed.js","inventory.json","shops.json","admin.html","portal.html"}
+ALLOWED_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS","").split(",") if o.strip()}
+TRUST_PROXY = os.environ.get("TRUST_PROXY","") == "1"
+def _secret():
+    f = os.path.join(DATA, "secret.key")
+    if not os.path.exists(f):
+        with open(f, "w") as fh: fh.write(secrets.token_hex(32))
+        try: os.chmod(f, 0o600)
+        except OSError: pass
+    return open(f).read().strip().encode()
+SECRET = _secret()
+def sign(text): return hmac.new(SECRET, text.encode(), hashlib.sha256).hexdigest()[:20]
+
+class Limiter:
+    """tiny in-memory sliding-window limiter: allow(key, max, seconds)"""
+    def __init__(self): self.h = {}; self.l = threading.Lock()
+    def allow(self, key, n, per):
+        now = time.time()
+        with self.l:
+            q = [t for t in self.h.get(key, []) if t > now-per]
+            ok = len(q) < n
+            if ok: q.append(now)
+            self.h[key] = q
+            if len(self.h) > 5000: self.h = {k:v for k,v in self.h.items() if v and v[-1] > now-3600}
+            return ok
+    def count(self, key, per):
+        now = time.time()
+        with self.l: return len([t for t in self.h.get(key, []) if t > now-per])
+    def hit(self, key):
+        with self.l: self.h.setdefault(key, []).append(time.time())
+RL = Limiter()
+PUBLIC_FILES = {"config.js","og-image.png","favicon.ico","favicon-32.png","apple-touch-icon.png","icon-192.png","icon-512.png","fibofleurs-studio.html","fibofleurs-embed.js","inventory.json","shops.json","admin.html","portal.html"}
 lock = threading.Lock()
 
 def db():
@@ -29,6 +61,10 @@ def init_db():
           subtotal REAL,delivery REAL,total REAL,fee REAL,status TEXT DEFAULT 'routed',settled INTEGER DEFAULT 0,has_proof INTEGER DEFAULT 0,mpesa TEXT);
         CREATE TABLE IF NOT EXISTS settlements(id INTEGER PRIMARY KEY AUTOINCREMENT,shop_id TEXT,created REAL,amount REAL,note TEXT);
         """)
+        cols = {r[1] for r in c.execute("pragma table_info(orders)")}
+        if "paid" not in cols: c.execute("alter table orders add column paid INTEGER DEFAULT 0")
+        if "receipt" not in cols: c.execute("alter table orders add column receipt TEXT")
+        c.execute("create unique index if not exists orders_receipt on orders(receipt) where receipt is not null")
         if c.execute("select count(*) from shops").fetchone()[0] == 0:
             p = os.path.join(ROOT, "shops.json")
             if os.path.exists(p):
@@ -63,7 +99,7 @@ def mpesa_token():
 def stk_push(order_id, phone, amount):
     ts = time.strftime("%Y%m%d%H%M%S"); pw = base64.b64encode((MP["SHORTCODE"]+MP["PASSKEY"]+ts).encode()).decode()
     body = {"BusinessShortCode":MP["SHORTCODE"],"Password":pw,"Timestamp":ts,"TransactionType":"CustomerPayBillOnline","Amount":int(round(amount)),
-            "PartyA":phone,"PartyB":MP["SHORTCODE"],"PhoneNumber":phone,"CallBackURL":f"{PUBLIC_URL}/api/mpesa/callback/{order_id}","AccountReference":order_id[:12],"TransactionDesc":"FiboFLEURS bouquet"}
+            "PartyA":phone,"PartyB":MP["SHORTCODE"],"PhoneNumber":phone,"CallBackURL":f"{PUBLIC_URL}/api/mpesa/callback/{order_id}/{sign(order_id)}","AccountReference":order_id[:12],"TransactionDesc":"FiboFLEURS bouquet"}
     req = urllib.request.Request(MP_BASE+"/mpesa/stkpush/v1/processrequest", data=json.dumps(body).encode(), headers={"Authorization":"Bearer "+mpesa_token(),"Content-Type":"application/json"})
     return json.load(urllib.request.urlopen(req, timeout=25))
 
@@ -93,7 +129,7 @@ def create_order(p):
             if not r or not r["in_stock"]: raise ValueError("Out of stock at this shop: "+inv[sku]["name"])
             rows.append({"sku":sku,"name":inv[sku]["name"],"qty":q,"unit_price_kes":r["price"],"line_total_kes":r["price"]*q}); sub += r["price"]*q
         total = sub + dfee; fee = round(sub*s["commission_pct"]/100 + s["lead_fee_kes"])
-        oid = "FF-"+time.strftime("%Y%m%d")+"-"+secrets.token_hex(2).upper()
+        oid = "FF-"+time.strftime("%Y%m%d")+"-"+secrets.token_hex(3).upper()
         customer = {"name":name,"phone":phone,"address":str(cust.get("address",""))[:200],"date":str(cust.get("date",""))[:10],"message":str(cust.get("message",""))[:200]}
         c.execute("insert into orders(id,created,shop_id,channel,customer,items,layout,zone,subtotal,delivery,total,fee,status) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (oid,time.time(),sid,str(p.get("channel","whatsapp"))[:12],json.dumps(customer),json.dumps(rows),json.dumps(p.get("layout",[])[:200]),zone,sub,dfee,total,fee,"routed"))
@@ -101,9 +137,23 @@ def create_order(p):
 
 def order_row(r, with_layout=False):
     d = {"id":r["id"],"created":r["created"],"shop_id":r["shop_id"],"channel":r["channel"],"customer":json.loads(r["customer"]),"items":json.loads(r["items"]),
-         "zone":r["zone"],"subtotal":r["subtotal"],"delivery":r["delivery"],"total":r["total"],"fee":r["fee"],"status":r["status"],"settled":bool(r["settled"]),"has_proof":bool(r["has_proof"])}
+         "zone":r["zone"],"subtotal":r["subtotal"],"delivery":r["delivery"],"total":r["total"],"fee":r["fee"],"status":r["status"],"settled":bool(r["settled"]),"has_proof":bool(r["has_proof"]),"paid":bool(r["paid"]),"receipt":r["receipt"]}
     if r["mpesa"]: d["mpesa"]=json.loads(r["mpesa"])
     return d
+
+def reconcile_payment(oid, cb):
+    """Mark an order paid ONLY when Safaricom says ResultCode 0 and the amount covers the total."""
+    items = {i.get("Name"): i.get("Value") for i in ((cb.get("CallbackMetadata") or {}).get("Item") or [])}
+    with lock, db() as c:
+        r = c.execute("select total,paid from orders where id=?", (oid,)).fetchone()
+        if not r: return
+        info = {"callback": cb}
+        ok = int(cb.get("ResultCode", -1)) == 0 and float(items.get("Amount", 0) or 0) + 0.5 >= float(r["total"]) and bool(items.get("MpesaReceiptNumber"))
+        if ok and not r["paid"]:
+            try: c.execute("update orders set paid=1, receipt=?, mpesa=? where id=?", (str(items["MpesaReceiptNumber"])[:20], json.dumps(info), oid))
+            except sqlite3.IntegrityError: c.execute("update orders set mpesa=? where id=?", (json.dumps(info), oid))
+        elif not ok and not r["paid"]:
+            c.execute("update orders set mpesa=? where id=?", (json.dumps(info), oid))
 
 BILLABLE = ("confirmed","delivered")
 STATUSES = ("routed","confirmed","delivered","cancelled")
@@ -115,7 +165,8 @@ class H(BaseHTTPRequestHandler):
         if isinstance(body,(dict,list)): body = json.dumps(body).encode()
         elif isinstance(body,str): body = body.encode()
         self.send_response(code); self.send_header("Content-Type",ctype); self.send_header("Content-Length",str(len(body)))
-        self.send_header("X-Content-Type-Options","nosniff"); self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff"); self.send_header("Referrer-Policy","strict-origin-when-cross-origin"); self.send_header("Cache-Control","no-store")
+        if PUBLIC_URL.startswith("https://"): self.send_header("Strict-Transport-Security","max-age=31536000")
         for k,v in (extra or {}).items(): self.send_header(k,v)
         self.end_headers(); self.wfile.write(body)
     def _body(self, limit=8_000_000):
@@ -125,14 +176,30 @@ class H(BaseHTTPRequestHandler):
     def _json(self): 
         try: return json.loads(self._body(1_000_000) or b"{}")
         except json.JSONDecodeError: raise ValueError("Invalid JSON")
+    def _locked(self): return RL.count("authfail:"+self._ip(), 900) >= 10
     def _admin(self):
+        if self._locked(): return False
         pw = self.headers.get("X-Admin","")
-        return bool(ADMIN_PASSWORD) and hmac.compare_digest(pw.encode(), ADMIN_PASSWORD.encode())
+        ok = bool(ADMIN_PASSWORD) and hmac.compare_digest(pw.encode(), ADMIN_PASSWORD.encode())
+        if not ok and pw: RL.hit("authfail:"+self._ip())
+        return ok
     def _shop_auth(self, sid):
+        if self._locked(): return False
         key = self.headers.get("X-Shop-Key","")
         with db() as c: r = c.execute("select key_hash from shops where id=? and active=1",(sid,)).fetchone()
-        return bool(r) and hmac.compare_digest(r["key_hash"], hashlib.sha256(key.encode()).hexdigest())
-    def _cors(self): return {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,X-Admin,X-Shop-Key","Access-Control-Allow-Methods":"GET,POST,PUT,OPTIONS"}
+        ok = bool(r) and hmac.compare_digest(r["key_hash"], hashlib.sha256(key.encode()).hexdigest())
+        if not ok and key: RL.hit("authfail:"+self._ip())
+        return ok
+    def _ip(self):
+        if TRUST_PROXY:
+            f = (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
+            if f: return f
+        return self.client_address[0]
+    def _cors(self):
+        o = (self.headers.get("Origin") or "").rstrip("/")
+        allow = o if o and o in ALLOWED_ORIGINS else ""
+        return {**({"Access-Control-Allow-Origin":allow,"Vary":"Origin"} if allow else {}),"Access-Control-Allow-Headers":"Content-Type,X-Admin,X-Shop-Key","Access-Control-Allow-Methods":"GET,POST,PUT,OPTIONS"}
+    def _cors_old(self): return {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,X-Admin,X-Shop-Key","Access-Control-Allow-Methods":"GET,POST,PUT,OPTIONS"}
     def do_OPTIONS(self): self._send(204,b"","text/plain",self._cors())
 
     def do_GET(self):
@@ -143,11 +210,17 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/shops":
                 with db() as c: return self._send(200,{"shops":[shop_public(c,r) for r in c.execute("select * from shops where active=1")]},extra=self._cors())
             if p == "/api/config": return self._send(200,{"mpesa":mpesa_enabled(),"public_url":PUBLIC_URL},extra=self._cors())
-            m = re.fullmatch(r"/proof/(FF-[0-9]{8}-[0-9A-F]{4})\.png", p)
+            m = re.fullmatch(r"/proof/(FF-[0-9]{8}-[0-9A-F]{4,8})\.png", p)
             if m:
                 f = os.path.join(DATA,"proofs",m.group(1)+".png")
                 if os.path.exists(f): return self._send(200,open(f,"rb").read(),"image/png")
                 return self._send(404,{"error":"no proof"})
+            m = re.fullmatch(r"/api/orders/(FF-[0-9]{8}-[0-9A-F]{4,8})/status", p)
+            if m:
+                if not RL.allow("stat:"+self._ip(), 60, 60): return self._send(429,{"error":"slow down"},extra=self._cors())
+                with db() as c: r=c.execute("select paid,status from orders where id=?",(m.group(1),)).fetchone()
+                if not r: return self._send(404,{"error":"unknown order"},extra=self._cors())
+                return self._send(200,{"paid":bool(r["paid"]),"status":r["status"]},extra=self._cors())
             m = re.fullmatch(r"/api/shop/([\w-]+)/(stems|orders)", p)
             if m:
                 sid, what = m.groups()
@@ -173,7 +246,7 @@ class H(BaseHTTPRequestHandler):
                             cu=json.loads(r["customer"]); w.writerow([r["id"],time.strftime("%Y-%m-%d %H:%M",time.localtime(r["created"])),r["shop_id"],cu["name"],cu["phone"],r["zone"],r["subtotal"],r["delivery"],r["total"],r["fee"],r["status"],r["settled"]])
                         return self._send(200,b.getvalue(),"text/csv")
             name = p.lstrip("/")
-            if name in PUBLIC_FILES or (name.startswith("botanical-assets/") and ".." not in name and re.fullmatch(r"botanical-assets/(hd|4k)/[\w.-]+\.(webp|png)", name)):
+            if name in PUBLIC_FILES or re.fullmatch(r"fonts/[\w.-]+\.(woff2|txt)", name) or (name.startswith("botanical-assets/") and ".." not in name and re.fullmatch(r"botanical-assets/(hd|4k)/[\w.-]+\.(webp|png)", name)):
                 f = os.path.join(ROOT, name)
                 if os.path.isfile(f):
                     ct = mimetypes.guess_type(f)[0] or "application/octet-stream"
@@ -187,9 +260,12 @@ class H(BaseHTTPRequestHandler):
     def _write(self, method):
         p = urllib.parse.urlparse(self.path).path
         try:
+            ip = self._ip()
+            if method=="POST" and not RL.allow("any:"+ip, 120, 60): return self._send(429,{"error":"Too many requests - slow down"},extra=self._cors())
             if p == "/api/orders":
+                if not RL.allow("order:"+ip, 8, 3600): return self._send(429,{"error":"Too many orders from this connection. Try again later."},extra=self._cors())
                 o = create_order(self._json()); return self._send(201,o,extra=self._cors())
-            m = re.fullmatch(r"/api/orders/(FF-[0-9]{8}-[0-9A-F]{4})/proof", p)
+            m = re.fullmatch(r"/api/orders/(FF-[0-9]{8}-[0-9A-F]{4,8})/proof", p)
             if m:
                 oid=m.group(1); data=self._body(12_000_000)
                 if data[:8]!=b"\x89PNG\r\n\x1a\n": raise ValueError("PNG required")
@@ -197,20 +273,23 @@ class H(BaseHTTPRequestHandler):
                     if not c.execute("select 1 from orders where id=? and has_proof=0 and created>?",(oid,time.time()-3600)).fetchone(): raise ValueError("Order not found or proof already stored")
                     open(os.path.join(DATA,"proofs",oid+".png"),"wb").write(data); c.execute("update orders set has_proof=1 where id=?",(oid,))
                 return self._send(200,{"ok":True,"url":f"{PUBLIC_URL}/proof/{oid}.png" if PUBLIC_URL else f"/proof/{oid}.png"},extra=self._cors())
-            m = re.fullmatch(r"/api/orders/(FF-[0-9]{8}-[0-9A-F]{4})/stk", p)
+            m = re.fullmatch(r"/api/orders/(FF-[0-9]{8}-[0-9A-F]{4,8})/stk", p)
             if m:
                 oid=m.group(1); phone=clean_phone(self._json().get("phone"))
                 if not phone: raise ValueError("Invalid phone")
+                if not RL.allow("stk:"+oid, 3, 1800) or not RL.allow("stkip:"+ip, 10, 3600): return self._send(429,{"error":"Too many payment requests. Wait a few minutes."},extra=self._cors())
                 with db() as c: r=c.execute("select total from orders where id=?",(oid,)).fetchone()
                 if not r: raise ValueError("Unknown order")
                 if not mpesa_enabled(): return self._send(200,{"ok":False,"demo":True,"message":"M-Pesa not configured on the server (set MPESA_* and PUBLIC_URL). Nothing was charged."},extra=self._cors())
                 res=stk_push(oid,phone,r["total"])
                 with db() as c: c.execute("update orders set mpesa=? where id=?",(json.dumps({"request":res}),oid))
                 return self._send(200,{"ok":True,"message":"Check your phone for the M-Pesa prompt."},extra=self._cors())
-            m = re.fullmatch(r"/api/mpesa/callback/(FF-[0-9]{8}-[0-9A-F]{4})", p)
+            m = re.fullmatch(r"/api/mpesa/callback/(FF-[0-9]{8}-[0-9A-F]{4,8})/([0-9a-f]{20})", p)
             if m:
+                oid, sg = m.groups()
+                if not hmac.compare_digest(sg, sign(oid)): return self._send(403,{"error":"bad callback signature"})
                 body=self._json(); cb=(body.get("Body") or {}).get("stkCallback") or {}
-                with db() as c: c.execute("update orders set mpesa=? where id=?",(json.dumps({"callback":cb}),m.group(1)))
+                reconcile_payment(oid, cb)
                 return self._send(200,{"ResultCode":0,"ResultDesc":"Accepted"})
             m = re.fullmatch(r"/api/shop/([\w-]+)/(stems|order-status)", p)
             if m:
@@ -264,6 +343,7 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     init_db()
+    if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12: print("WARNING: ADMIN_PASSWORD is shorter than 12 characters - admin login disabled until you set a longer one."); ADMIN_PASSWORD = ""
     if not ADMIN_PASSWORD: print("NOTE: ADMIN_PASSWORD is not set - /admin is disabled. Example (cmd): set ADMIN_PASSWORD=choose-a-strong-one")
     print(f"FiboFLEURS running on http://localhost:{PORT}  (studio: /fibofleurs-studio.html  admin: /admin.html  M-Pesa: {'ON' if mpesa_enabled() else 'demo'})")
-    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    ThreadingHTTPServer((BIND, PORT), H).serve_forever()

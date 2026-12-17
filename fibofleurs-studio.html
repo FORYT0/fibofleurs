@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FiboFLEURS Studio</title>
+<script src="config.js"></script>
+<title>FiboFLEURS Studio – design a bouquet, get it from a local florist</title>
+<meta name="description" content="Design your own bouquet from above, see what it costs, and order it from a partner florist in Nairobi. Free to use.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="FiboFLEURS"><meta property="og:title" content="Design your own bouquet – FiboFLEURS"><meta property="og:description" content="Drag in the flowers you love, see the price, and have a local florist make it. Free bouquet studio."><meta property="og:image" content="https://fibofleur.vercel.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fibofleur.vercel.app/og-image.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -81,6 +84,12 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .popwrap{position:relative}
 #bgpop{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:12px;z-index:20;width:262px}
 #bgpop[hidden]{display:none}
+#savepop{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:6px;z-index:20;width:250px}
+#savepop[hidden]{display:none}
+#savepop .mi{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit}
+#savepop .mi:hover,#savepop .mi:focus-visible{background:#f6f1ec}
+#savepop .mi b{display:block;font-size:13.5px;color:var(--ink)}
+#savepop .mi span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 #bgrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 #bgname{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d4d4d4;padding:0;overflow:hidden;background:none;transition:transform .12s}
@@ -369,7 +378,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       <button class="btn sm" id="ideasBtn" data-i="bulb" aria-expanded="true">Ideas</button>
       <button class="btn sm" id="bArrange" data-i="wand" data-tip="Re-arrange automatically">Arrange</button>
       <button class="btn sm" id="bClear" data-i="trash">Clear</button>
-      <button class="btn sm" id="bPng" data-i="img" data-tip="Download a picture">Save</button>
+      <div class="popwrap"><button class="btn sm" id="bPng" data-i="img" aria-haspopup="true" aria-expanded="false">Save</button><div id="savepop" role="menu" hidden><button class="mi" id="saveImg"><b>Picture</b><span>Just the bouquet, high quality</span></button><button class="mi" id="saveCard"><b>Bouquet card</b><span>Picture + stem list and price, to share</span></button></div></div>
     </div>
     <div id="canvasWrap">
       <div id="cvBox">
@@ -2404,7 +2413,7 @@ const PRESETS = {
   "Blush romance": {seed:11, wrap:"wrap-ivory-linen", foliage:["eucalyptus-silver-dollar","eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["rosa-blush-garden","rosa-blush-garden","paeonia-soft-white","rosa-warm-cream","dahlia-ivory"], secondary:["ranunculus-soft-pink","ranunculus-soft-pink","ranunculus-vanilla","eustoma-pale-peach","ranunculus-peach-pink"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
   "Classic red": {seed:5, wrap:"wrap-charcoal-slate", foliage:["ruscus-italian","ruscus-italian","eucalyptus-sprig","asparagus-plumosa-aerial"], focal:["rosa-deep-red","rosa-deep-red","rosa-deep-red","rosa-deep-red","dahlia-burgundy"], secondary:["dahlia-burgundy","cosmos-chocolate","rosa-cinnamon"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
   "Ocean blues": {seed:8, wrap:"wrap-natural-kraft", foliage:["eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["hydrangea-white-head","dahlia-ivory"], secondary:["delphinium-azure","delphinium-indigo","gentiana-royal-blue","centaurea-cornflower-blue","centaurea-cornflower-blue","tweedia-sky-blue","tweedia-sky-blue"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
-  "Sunset warm": {seed:21, wrap:"wrap-natural-kraft", foliage:["olea-olive","ruscus-italian","eucalyptus-sprig"], focal:["rosa-caramel","rosa-cinnamon","dahlia-burgundy","gerbera-sunshine"], secondary:["ranunculus-peach-pink","eustoma-pale-peach","cosmos-chocolate","gerbera-sunshine"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
+  "Sunset warm": {seed:21, wrap:"wrap-natural-kraft", foliage:["olea-olive","ruscus-italian","eucalyptus-sprig"], focal:["rosa-orange-bright","rosa-orange-bright","rosa-caramel","rosa-cinnamon","dahlia-burgundy","gerbera-sunshine"], secondary:["ranunculus-peach-pink","eustoma-pale-peach","cosmos-chocolate","gerbera-sunshine"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
   "Violet dusk": {seed:3, wrap:"wrap-charcoal-slate", foliage:["asparagus-plumosa-aerial","eucalyptus-sprig","ruscus-italian"], focal:["vanda-amethyst","dahlia-deep-magenta","zantedeschia-aubergine","dahlia-burgundy"], secondary:["eustoma-deep-violet","delphinium-indigo","eustoma-deep-violet","ranunculus-soft-pink"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
   "Pure white": {seed:14, wrap:"wrap-ivory-linen", foliage:["eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["hydrangea-white-head","paeonia-soft-white","dahlia-ivory","rosa-warm-cream"], secondary:["ranunculus-vanilla","ranunculus-vanilla","chrysanthemum-apple-green","helleborus-leaf-green"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial","gypsophila-sprig-aerial"]}
 };
@@ -2412,6 +2421,7 @@ const STAGES = [["wrap","Wrap"],["focal","Focal"],["foliage","Greenery"],["secon
 
 /* ================= DATA ================= */
 let INV = [], SHOPS = [], BYSKU = {}, BYID = {}, API_ON = false;
+const API = (window.FIBO_API || new URLSearchParams(location.search).get("api") || "").replace(/\/$/,"");   /* backend base URL; empty = same origin */
 async function loadJSON(name, tagId){
   try{ const r = await fetch(name,{cache:"no-store"}); if(r.ok) return await r.json(); }catch(e){}
   return JSON.parse(document.getElementById(tagId).textContent);
@@ -2964,11 +2974,30 @@ async function renderToBlob(size,tier){
   await ensureLoaded(tier);
   for(const s of new Set(items.map(i=>i.sku))){ const im=getImg(s,tier); if(im._err){ imgCache[s+"|"+tier]=getImg(s,"hd"); } }
   let R=0; for(const it of items) R=Math.max(R,Math.max(Math.abs(it.x-500),Math.abs(it.y-500))+itemSize(it)*FILL/2);
-  const zoom=R>480?480/R:1;   /* the table is wider than the picture: shrink to fit everything */
+  const zoom=R>0?Math.min(1.6,440/R):1;   /* the table is wider than the picture: shrink to fit everything */
   const c=document.createElement("canvas"); c.width=c.height=size; render(c.getContext("2d"),size,tier,false,items,bg,zoom);
   return new Promise((res,rej)=>{ try{ c.toBlob(b=>b?res(b):rej(new Error("toBlob failed")),"image/png"); }catch(e){rej(e);} });
 }
 function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+
+/* ================= BOUQUET CARD (picture + stem list) ================= */
+async function bouquetCardBlob(){
+  const pic=await renderToBlob(1000,"hd"), img=await createImageBitmap(pic);
+  try{ await document.fonts.load('52px "Great Vibes"'); await document.fonts.load('700 26px Caveat'); }catch(e){}
+  const L=lines(), W=1200, rows=Math.ceil(L.length/2), H=1160+rows*46+330, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  g.fillStyle="#fbf9f6"; g.fillRect(0,0,W,H); g.fillStyle="#f4f2ee"; g.fillRect(100,140,1000,1000);
+  g.fillStyle="#b13f5a"; g.textAlign="center"; g.font='64px "Great Vibes",Georgia,serif'; g.fillText("My FiboFLEURS bouquet",W/2,100);
+  g.drawImage(img,100,140,1000,1000);
+  const d=Math.round(bouquetDiaMM()), tot=items.reduce((a,i)=>a+BYSKU[i.sku].baseline_price_kes,0);
+  g.fillStyle="#6b5a50"; g.font="500 26px Inter,system-ui,sans-serif"; g.fillText(items.length+" stems  ·  about "+(d/10).toFixed(d%10?1:0)+" cm ("+d+" mm) across",W/2,1196);
+  g.textAlign="left"; g.fillStyle="#2b2420"; g.font="500 28px Inter,system-ui,sans-serif"; let y=1262;
+  L.forEach((l,i)=>{ const col=i<rows?0:1, row=i%rows; const x=col?640:100; g.fillStyle="#2b2420"; g.fillText(l.inv.name,x,y+row*46); g.textAlign="right"; g.fillStyle="#b13f5a"; g.fillText("×"+l.qty,x+(col?460:480),y+row*46); g.textAlign="left"; });
+  const by=y+rows*46+20; g.strokeStyle="#e5dcd3"; g.lineWidth=2; g.beginPath(); g.moveTo(100,by); g.lineTo(1100,by); g.stroke();
+  g.fillStyle="#2b2420"; g.font="600 32px Inter,system-ui,sans-serif"; g.fillText("Estimated stems total",100,by+56); g.textAlign="right"; g.fillText("~"+fmt(tot),1100,by+56);
+  g.textAlign="center"; g.fillStyle="#b13f5a"; g.font="700 30px Caveat,cursive"; g.fillText("Design yours free at "+location.host,W/2,H-60);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("toBlob")),"image/png"));
+}
+async function saveCard(){ if(!items.length) return toast("Add a few stems first"); try{ download(await bouquetCardBlob(),"fibofleurs-bouquet-card.png"); toast("Bouquet card saved"); }catch(e){ toast("Could not make the card here"); } }
 async function savePNG(size,tier,name){
   try{ download(await renderToBlob(size,tier),name); }
   catch(e){ toast("Could not export the picture. Open the studio through start-studio.bat (http://localhost:8000)."); }
@@ -3061,13 +3090,13 @@ async function confirmOrder(channel){
   let srv=null, proofUrl="";
   if(API_ON){
     try{
-      const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shop_id:o.shop.id,zone:zoneChoice,channel,customer:o.customer,items:o.items.map(i=>({sku:i.sku,qty:i.qty})),layout:o.layout})});
+      const r=await fetch(API+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shop_id:o.shop.id,zone:zoneChoice,channel,customer:o.customer,items:o.items.map(i=>({sku:i.sku,qty:i.qty})),layout:o.layout})});
       const j=await r.json();
       if(!r.ok){ toast(j.error||"Could not place the order"); btns.forEach(b=>b.disabled=false); return; }
       srv=j;
     }catch(e){ toast("Could not reach the server — check your connection and try again."); btns.forEach(b=>b.disabled=false); return; }
     o.order_id=srv.order_id; o.items=srv.items; o.subtotal_kes=srv.subtotal_kes; o.delivery_fee_kes=srv.delivery_fee_kes; o.total_kes=srv.total_kes; o.platform_fee_kes=srv.platform_fee_kes; o.customer=srv.customer; o.proof_image=srv.order_id+"-proof-2048.png";
-    if(proofBlob){ try{ const pr=await fetch("/api/orders/"+srv.order_id+"/proof",{method:"POST",body:proofBlob}); const pj=await pr.json(); if(pj.ok&&!/localhost|127\.0\.0\.1/.test(pj.url)) proofUrl=location.origin+pj.url.replace(location.origin,""); }catch(e){} }
+    if(proofBlob){ try{ const pr=await fetch(API+"/api/orders/"+srv.order_id+"/proof",{method:"POST",body:proofBlob}); const pj=await pr.json(); if(pj.ok&&!/localhost|127\.0\.0\.1/.test(pj.url)) proofUrl=/^https?:/.test(pj.url)?pj.url:(API||location.origin)+pj.url; }catch(e){} }
   }
   saveOrder(o);
   const text=waText(o)+(proofUrl?"\nPicture: "+proofUrl:"");
@@ -3077,12 +3106,13 @@ async function confirmOrder(channel){
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text}); shared=true; }catch(e){} }
     if(!shared) window.open("https://wa.me/"+o.shop.whatsapp+"?text="+encodeURIComponent(text),"_blank");
   } else if(API_ON){
-    try{ const r=await fetch("/api/orders/"+o.order_id+"/stk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:o.customer.phone})}); const j=await r.json(); toast(j.message||(j.ok?"M-Pesa prompt sent":"M-Pesa unavailable")); }catch(e){ toast("M-Pesa request failed"); }
+    try{ const r=await fetch(API+"/api/orders/"+o.order_id+"/stk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:o.customer.phone})}); const j=await r.json(); toast(j.message||(j.ok?"M-Pesa prompt sent":"M-Pesa unavailable")); if(j.ok) watchPayment(o.order_id); }catch(e){ toast("M-Pesa request failed"); }
   } else {
     toast("DEMO: M-Pesa STK Push of "+fmt(o.total_kes)+" would be sent to "+o.customer.phone+" (start server.py to enable)");
   }
   openDone(o);
 }
+function watchPayment(id){ let n=0; const t=setInterval(async()=>{ n++; try{ const r=await fetch(API+"/api/orders/"+id+"/status"); const j=await r.json(); if(j.paid){ clearInterval(t); toast("Payment received ✓ Thank you!"); } }catch(e){} if(n>=18) clearInterval(t); },5000); }
 function openDone(o){
   openModal(`<div class="hd"><h2>Order ${o.order_id} sent to ${o.shop.name}</h2><button class="x" onclick="closeModal()">×</button></div>
   <div class="bd"><p style="margin-top:0">${o.channel==="whatsapp"?"WhatsApp opened with your order text. <b>Attach the bouquet picture</b> so the florist can match it.":"Payment request logged (demo)."}</p>
@@ -3144,9 +3174,13 @@ cv.addEventListener("keydown",e=>{ if(e.key==="Enter"&&sel){ e.preventDefault();
 function flash(uid){ const it=items.find(i=>i.uid===uid); if(!it) return; let n=0; const s0=it.scale; const iv=setInterval(()=>{ n++; it.scale=s0*(1+(n%2?0.07:0)); draw(); if(n>=4){ clearInterval(iv); it.scale=s0; draw(); } },110); if(matchMedia("(max-width:900px)").matches) window.scrollTo({top:0,behavior:"smooth"}); }
 
 /* backdrop popover */
+function closeSavePop(){ $("#savepop").hidden=true; $("#bPng").setAttribute("aria-expanded","false"); }
+$("#bPng").onclick=e=>{ e.stopPropagation(); if(!items.length) return toast("Add a few stems first"); closeBgPop(); const p=$("#savepop"); p.hidden=!p.hidden; $("#bPng").setAttribute("aria-expanded",!p.hidden); };
+$("#saveImg").onclick=()=>{ closeSavePop(); savePNG(1600,"hd","fibofleurs-bouquet.png"); };
+$("#saveCard").onclick=()=>{ closeSavePop(); saveCard(); };
 function closeBgPop(){ $("#bgpop").hidden=true; $("#bgBtn").setAttribute("aria-expanded","false"); }
 $("#bgBtn").onclick=e=>{ e.stopPropagation(); const p=$("#bgpop"); p.hidden=!p.hidden; $("#bgBtn").setAttribute("aria-expanded",!p.hidden); };
-document.addEventListener("click",e=>{ if(!e.target.closest(".popwrap")) closeBgPop(); });
+document.addEventListener("click",e=>{ if(!e.target.closest(".popwrap")){ closeBgPop(); closeSavePop(); } });
 
 /* ideas strip toggle */
 $("#ideasBtn").onclick=()=>{ const s=$("#strip"); s.classList.toggle("collapsed"); $("#ideasBtn").setAttribute("aria-expanded",!s.classList.contains("collapsed")); try{localStorage.setItem("fibofleurs_ideas",s.classList.contains("collapsed")?"0":"1");}catch(e){} setTimeout(()=>{placeTool();},60); };
@@ -3224,9 +3258,9 @@ const R=(name,tags,cols,why,w,f,s,g,l)=>({name,tags,cols,why,w,f,s,g,l});
 const K="wrap-natural-kraft",V="wrap-ivory-linen",S="wrap-charcoal-slate";
 const OCC=[
  {id:"birthday",label:"Birthday",re:/birthday|b-?day|turning \d+/,sig:"Birthdays are about joy, so I lean on bright, happy colours.",cards:["Happy birthday! Wishing you a year as bright as these flowers.","Another year, another reason to celebrate you."],
-  recs:[R("Sunshine",["bright","fun","warm"],["yellow","orange"],"Warm yellows and oranges say celebrate.",K,"rosa-golden-yellow*2,lily-asiatic-orange","gerbera-sunshine*2,alstroemeria-peach,ranunculus-peach-pink","leaf-glossy-green*2,eucalyptus-sprig","solidago-golden*2,gypsophila-sprig-aerial"),
+  recs:[R("Sunshine",["bright","fun","warm"],["yellow","orange"],"Warm yellows and oranges say celebrate.",K,"rosa-golden-yellow*2,rosa-orange-bright*2,lily-asiatic-orange","gerbera-sunshine*2,alstroemeria-peach,ranunculus-peach-pink","leaf-glossy-green*2,eucalyptus-sprig","solidago-golden*2,gypsophila-sprig-aerial"),
    R("Pink party",["soft","sweet"],["pink"],"Sweet pinks feel playful and affectionate.",V,"rosa-blush-garden*2,dahlia-deep-magenta,rosa-warm-cream","ranunculus-soft-pink*2,carnation-white,eustoma-pale-peach","eucalyptus-silver-dollar,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial"),
-   R("Bold & fun",["bold","bright"],["orange","purple"],"Saturated colours for someone who loves a statement.",S,"lily-asiatic-orange,dahlia-deep-magenta,rosa-golden-yellow","gerbera-sunshine,eustoma-deep-violet,statice-purple,cosmos-chocolate","ruscus-italian*2,leaf-glossy-green","solidago-golden")]},
+   R("Bold & fun",["bold","bright"],["orange","purple"],"Saturated colours for someone who loves a statement.",S,"lily-asiatic-orange,dahlia-deep-magenta,rosa-orange-bright*2,rosa-golden-yellow","gerbera-sunshine,eustoma-deep-violet,statice-purple,cosmos-chocolate","ruscus-italian*2,leaf-glossy-green","solidago-golden")]},
  {id:"romance",label:"Romance / anniversary",re:/romanc|love|anniversar|date night|propos|marry me/,sig:"Red roses are the classic language of love; softer blooms say tenderness.",cards:["Still choosing you, every day.","Happy anniversary. You make every year better."],
   recs:[R("Classic red",["romantic","bold"],["red"],"Deep red roses are the timeless way to say I love you.",S,"rosa-deep-red*4,dahlia-burgundy-hero","carnation-red*2,hypericum-red,dahlia-burgundy","ruscus-italian*2,eucalyptus-sprig,asparagus-plumosa-aerial","gypsophila-sprig-aerial"),
    R("Blush romance",["romantic","soft","elegant"],["pink","white"],"Soft blush and cream feel tender and heartfelt.",V,"rosa-blush-garden*2,paeonia-soft-white,rosa-warm-cream,dahlia-ivory","ranunculus-soft-pink*2,ranunculus-vanilla","eucalyptus-silver-dollar,olea-olive,asparagus-plumosa-aerial","waxflower-blush*2,gypsophila-sprig-aerial"),
@@ -3241,7 +3275,7 @@ const OCC=[
    R("Peach thank-you",["warm","soft","sweet"],["peach"],"Peach tones feel appreciative and kind.",K,"rosa-warm-cream*2,rosa-caramel,dahlia-ivory","alstroemeria-peach*2,ranunculus-peach-pink,eustoma-pale-peach","eucalyptus-sprig,olea-olive,leaf-glossy-green","waxflower-blush,gypsophila-sprig-aerial"),
    R("Cheerful yellow",["bright","fun"],["yellow"],"Sunny yellow brightens their day.",K,"rosa-golden-yellow*3,lily-asiatic-orange","gerbera-sunshine*2,alstroemeria-peach","leaf-glossy-green,eucalyptus-sprig","solidago-golden*2")]},
  {id:"congrats",label:"Congratulations",re:/congrat|promot|graduat|new job|achiev|well done|proud|success|exam|retire/,sig:"Celebrate the win. Bold, upbeat colours for good news, refined whites for formal success.",cards:["Congratulations! You earned every bit of this.","So proud of you. Here's to what's next."],
-  recs:[R("Bold celebration",["bold","bright","fun"],["orange","yellow"],"Orange lilies and yellow roses are full of energy and confidence.",K,"lily-asiatic-orange*2,rosa-golden-yellow*2","gerbera-sunshine*2,alstroemeria-peach,hypericum-red","leaf-glossy-green*2,eucalyptus-sprig","solidago-golden*2"),
+  recs:[R("Bold celebration",["bold","bright","fun"],["orange","yellow"],"Orange lilies and yellow roses are full of energy and confidence.",K,"lily-asiatic-orange*2,rosa-orange-bright*2,rosa-golden-yellow*2","gerbera-sunshine*2,alstroemeria-peach,hypericum-red","leaf-glossy-green*2,eucalyptus-sprig","solidago-golden*2"),
    R("Elegant success",["elegant"],["white"],"Crisp whites and greens look polished and professional.",V,"lily-oriental-white*2,hydrangea-white-head,rosa-pure-white,dahlia-ivory","santini-white*2,carnation-white","eucalyptus-silver-dollar,olea-olive,ruscus-italian","gypsophila-sprig-aerial"),
    R("Royal pride",["bold","elegant"],["purple"],"Rich purples feel regal and proud.",S,"vanda-amethyst,dahlia-deep-magenta,zantedeschia-aubergine","eustoma-deep-violet*2,statice-purple,delphinium-indigo","asparagus-plumosa-aerial,eucalyptus-sprig,ruscus-italian","gypsophila-sprig-aerial")]},
  {id:"getwell",label:"Get well soon",re:/get well|recover|sick|unwell|hospital|feel better|surgery/,sig:"Cheerful and calming. I keep strongly scented lilies out, since many people find them heavy in a sickroom.",cards:["Thinking of you and wishing you a quick recovery.","Get well soon. Rest up, we're all rooting for you."],
@@ -3270,11 +3304,11 @@ const OCC=[
    R("Something different",["bold","fun"],["purple","blue"],"Unusual colours for someone who likes the unexpected.",S,"vanda-amethyst,dahlia-deep-magenta,hydrangea-blue-head","eustoma-deep-violet,delphinium-indigo,statice-purple","asparagus-plumosa-aerial,eucalyptus-sprig","gypsophila-sprig-aerial")]},
  {id:"housewarming",label:"New home",re:/housewarm|new (home|house|place|flat|apartment)|moving in/,sig:"Fresh and natural to welcome a new space.",cards:["Congratulations on the new home!","Wishing you happy memories in your new place."],
   recs:[R("Fresh & green",["elegant","soft"],["green","white"],"Greens and whites make any new room feel fresh.",V,"hydrangea-white-head,rosa-warm-cream,dahlia-ivory","chrysanthemum-apple-green*2,helleborus-leaf-green,ranunculus-vanilla","olea-olive,eucalyptus-silver-dollar*2,leaf-glossy-green","gypsophila-sprig-aerial"),
-   R("Warm welcome",["warm","bright"],["yellow","peach"],"Warm tones make a space feel like home.",K,"rosa-golden-yellow,rosa-caramel,lily-asiatic-orange","gerbera-sunshine,alstroemeria-peach*2,ranunculus-peach-pink","eucalyptus-sprig,olea-olive,leaf-glossy-green","solidago-golden*2")]},
+   R("Warm welcome",["warm","bright"],["yellow","peach"],"Warm tones make a space feel like home.",K,"rosa-golden-yellow,rosa-orange-bright,rosa-caramel,lily-asiatic-orange","gerbera-sunshine,alstroemeria-peach*2,ranunculus-peach-pink","eucalyptus-sprig,olea-olive,leaf-glossy-green","solidago-golden*2")]},
  {id:"festive",label:"Christmas / festive",re:/christmas|xmas|festive|holiday|new year/,sig:"Festive season: deep reds with greenery, or snowy whites.",cards:["Merry Christmas! Wishing you joy and peace.","Happy holidays and a bright new year."],
   recs:[R("Festive red & green",["festive","bold","romantic"],["red","green"],"Red blooms with rich greens feel like the holidays.",S,"rosa-deep-red*3,dahlia-burgundy","carnation-red*2,hypericum-red*2,carnation-white","eucalyptus-sprig*2,ruscus-italian*2,olea-olive","gypsophila-sprig-aerial"),
    R("Winter white",["elegant","soft"],["white"],"Snowy whites with silver-green leaves.",V,"hydrangea-white-head,rosa-pure-white*2,dahlia-ivory","carnation-white*2,santini-white","eucalyptus-silver-dollar*2,olea-olive,asparagus-plumosa-aerial","gypsophila-sprig-aerial*2"),
-   R("Golden glow",["warm","bold"],["yellow","orange"],"Warm golds and oranges for a cosy celebration.",K,"rosa-golden-yellow*2,lily-asiatic-orange,rosa-caramel","gerbera-sunshine,hypericum-red,ranunculus-peach-pink","eucalyptus-sprig,ruscus-italian,olea-olive","solidago-golden*2")]}
+   R("Golden glow",["warm","bold"],["yellow","orange"],"Warm golds and oranges for a cosy celebration.",K,"rosa-golden-yellow*2,rosa-orange-bright*2,lily-asiatic-orange,rosa-caramel","gerbera-sunshine,hypericum-red,ranunculus-peach-pink","eucalyptus-sprig,ruscus-italian,olea-olive","solidago-golden*2")]}
 ];
 OCC.forEach(o=>{ if(o.alias) o.recs=OCC.find(x=>x.id===o.alias).recs; });
 const OCCBY={}; OCC.forEach(o=>OCCBY[o.id]=o);
@@ -3445,7 +3479,7 @@ $("#ordersBtn").onclick=()=>{
 /* ================= INIT ================= */
 (async function init(){
   const inv=await loadJSON("inventory.json","inventory-data"); let shops=null;
-  try{ const r=await fetch("/api/shops",{cache:"no-store"}); if(r.ok){ shops=await r.json(); API_ON=true; } }catch(e){}
+  try{ const r=await fetch(API+"/api/shops",{cache:"no-store"}); if(r.ok){ shops=await r.json(); API_ON=true; } }catch(e){}
   if(!shops) shops=await loadJSON("shops.json","shops-data");
   INV=inv.items; SHOPS=shops.shops;
   const qp=new URLSearchParams(location.search);
