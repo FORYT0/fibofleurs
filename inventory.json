@@ -686,6 +686,104 @@
         "4k": "botanical-assets/4k/hydrangea-blue-head.png"
       },
       "active": true
+    },
+    {
+      "sku": "FF-CAR-001",
+      "id": "carnation-red",
+      "name": "Carnation \u00b7 Red",
+      "family": "CAR",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/carnation-red.webp",
+        "4k": "botanical-assets/4k/carnation-red.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-CAR-002",
+      "id": "carnation-white",
+      "name": "Carnation \u00b7 White",
+      "family": "CAR",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/carnation-white.webp",
+        "4k": "botanical-assets/4k/carnation-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ALS-001",
+      "id": "alstroemeria-peach",
+      "name": "Alstroemeria \u00b7 Peach",
+      "family": "ALS",
+      "layer_role": "secondary",
+      "diameter_mm": 75,
+      "baseline_price_kes": 55,
+      "files": {
+        "hd": "botanical-assets/hd/alstroemeria-peach.webp",
+        "4k": "botanical-assets/4k/alstroemeria-peach.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-LIL-001",
+      "id": "lily-oriental-white",
+      "name": "Lily \u00b7 Oriental White",
+      "family": "LIL",
+      "layer_role": "focal",
+      "diameter_mm": 150,
+      "baseline_price_kes": 220,
+      "files": {
+        "hd": "botanical-assets/hd/lily-oriental-white.webp",
+        "4k": "botanical-assets/4k/lily-oriental-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-LIL-002",
+      "id": "lily-asiatic-orange",
+      "name": "Lily \u00b7 Asiatic Orange",
+      "family": "LIL",
+      "layer_role": "focal",
+      "diameter_mm": 115,
+      "baseline_price_kes": 160,
+      "files": {
+        "hd": "botanical-assets/hd/lily-asiatic-orange.webp",
+        "4k": "botanical-assets/4k/lily-asiatic-orange.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-006",
+      "id": "rosa-golden-yellow",
+      "name": "Rose \u00b7 Golden Yellow",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 100,
+      "baseline_price_kes": 130,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-golden-yellow.webp",
+        "4k": "botanical-assets/4k/rosa-golden-yellow.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-ROS-007",
+      "id": "rosa-pure-white",
+      "name": "Rose \u00b7 Pure White",
+      "family": "ROS",
+      "layer_role": "focal",
+      "diameter_mm": 100,
+      "baseline_price_kes": 130,
+      "files": {
+        "hd": "botanical-assets/hd/rosa-pure-white.webp",
+        "4k": "botanical-assets/4k/rosa-pure-white.png"
+      },
+      "active": true
     }
   ]
 }
