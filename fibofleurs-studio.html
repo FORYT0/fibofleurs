@@ -153,7 +153,35 @@ pre{background:#1f1b18;color:#e9e1d8;padding:12px;border-radius:10px;max-height:
 table.orders{width:100%;border-collapse:collapse;font-size:12.5px}
 table.orders th,table.orders td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 table.orders td.r,table.orders th.r{text-align:right}
-@media (max-width:1050px){
+@media (max-width:900px){
+ html,body{height:auto}
+ body{overflow:auto;padding-bottom:128px}
+ header{padding:0 10px;height:50px;position:sticky;top:0}
+ header .tag{display:none}
+ header .btn{padding:5px 9px;font-size:12.5px;white-space:nowrap}
+ #toast{bottom:150px}
+ .brand{font-size:19px}
+ main{display:flex;flex-direction:column;min-height:0}
+ #stage{order:1;position:sticky;top:50px;z-index:4;padding:6px 8px 8px;gap:6px;background:var(--bg);border-bottom:1px solid var(--line)}
+ #toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+ #toolbar .btn{white-space:nowrap;flex:none}
+ #bgrow{overflow-x:auto;flex-wrap:nowrap}
+ .sw{flex:none}
+ #canvasWrap{flex:none}
+ #cvBox{width:min(100%,46vh);height:auto}
+ body.hasitems #strip{display:none}
+ #left{order:2;border-right:0;border-bottom:1px solid var(--line)}
+ #palette{max-height:230px;grid-template-columns:repeat(4,1fr)}
+ #right{order:3;border-left:0}
+ .panel{max-height:none;overflow:visible}
+ .foot{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:10px 12px}
+ .foot .row{margin-bottom:6px}
+ .foot > div:last-child{display:none}
+ #hint{display:none}
+ #modal{max-height:96vh;border-radius:14px}
+ .grid2{grid-template-columns:1fr}
+}
+@media (max-width:1050px) and (min-width:901px){
  body{overflow:auto}
  main{display:block}
  #left{border-right:0;border-bottom:1px solid var(--line)}
@@ -206,7 +234,7 @@ table.orders td.r,table.orders th.r{text-align:right}
     <div id="canvasWrap">
       <div id="cvBox">
         <canvas id="cv" width="1000" height="1000"></canvas>
-        <div id="empty"><div class="ring"></div><div class="big">Start your bouquet</div><div>Drag a stem here, pick a suggestion below, or ask Fibo →</div></div>
+        <div id="empty"><div class="ring"></div><div class="big">Start your bouquet</div><div>Add a stem, pick a suggested bouquet, or ask Fibo</div></div>
         <div id="trash">Drag off the table to remove</div>
       </div>
     </div>
@@ -2088,8 +2116,9 @@ function render(g, size, tier, overlay, list=items, bgName=bg){
       g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
       g.beginPath(); g.moveTo(0,-r); g.lineTo(0,-r-30); g.stroke();
       g.fillStyle="#fff";
-      for(const [hx,hy] of [[0,-r-30],[r*.7071,r*.7071]]){ g.beginPath(); g.arc(hx,hy,10,0,7); g.fill(); g.stroke(); }
-      g.fillStyle="#b13f5a"; g.beginPath(); g.arc(0,-r-30,4,0,7); g.fill(); g.beginPath(); g.arc(r*.7071,r*.7071,4,0,7); g.fill();
+      const hs=HS();
+      for(const [hx,hy] of [[0,-r-30],[r*.7071,r*.7071]]){ g.beginPath(); g.arc(hx,hy,10*hs,0,7); g.fill(); g.stroke(); }
+      g.fillStyle="#b13f5a"; g.beginPath(); g.arc(0,-r-30,4*hs,0,7); g.fill(); g.beginPath(); g.arc(r*.7071,r*.7071,4*hs,0,7); g.fill();
       g.restore();
     }
   }
@@ -2149,18 +2178,23 @@ function renderBg(){
 /* ================= POINTER ================= */
 let drag=null;
 function ptr(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*1000/r.width, y:(e.clientY-r.top)*1000/r.height}; }
+const HS=()=>Math.max(1,520/Math.max(cv.getBoundingClientRect().width,1));
 function handleAt(p){
   const it = items.find(i=>i.uid===sel); if(!it) return null;
   const r = itemSize(it)*FILL/2, c=Math.cos(it.rot), s=Math.sin(it.rot);
   const rot = {x:it.x+(0*c-(-r-30)*s), y:it.y+(0*s+(-r-30)*c)};
   const sc  = {x:it.x+(r*.7071*c-r*.7071*s), y:it.y+(r*.7071*s+r*.7071*c)};
-  if(Math.hypot(p.x-rot.x,p.y-rot.y)<20) return "rot";
-  if(Math.hypot(p.x-sc.x,p.y-sc.y)<20) return "scale";
+  const hr=20*HS()*(matchMedia("(pointer:coarse)").matches?1.5:1);
+  if(Math.hypot(p.x-rot.x,p.y-rot.y)<hr) return "rot";
+  if(Math.hypot(p.x-sc.x,p.y-sc.y)<hr) return "scale";
   return null;
 }
 const nameOf = it => BYSKU[it.sku].name;
 const outside = p => p.x<-30||p.y<-30||p.x>1030||p.y>1030;
+const touches=new Map(); let pinch=null;
 cv.addEventListener("pointerdown",e=>{
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size===2&&sel){ const it=cur(); const [a,b]=[...touches.values()]; drag=null; pinch={it,d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),s0:it.scale,r0:it.rot,moved:false}; return; }
   const p=ptr(e); cv.setPointerCapture(e.pointerId);
   const h = handleAt(p);
   if(h){ const it=items.find(i=>i.uid===sel); drag={mode:h,it,moved:false,cx:it.x,cy:it.y,a0:Math.atan2(p.y-it.y,p.x-it.x),rot0:it.rot,d0:Math.hypot(p.x-it.x,p.y-it.y),s0:it.scale}; return; }
@@ -2170,6 +2204,9 @@ cv.addEventListener("pointerdown",e=>{
   draw(); renderBar();
 });
 cv.addEventListener("pointermove",e=>{
+  if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&touches.size>=2){ const [a,b]=[...touches.values()]; const it=pinch.it; pinch.moved=true; it.manual=true;
+    it.scale=Math.max(.25,Math.min(4,pinch.s0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0)); it.rot=pinch.r0+(Math.atan2(b.y-a.y,b.x-a.x)-pinch.a0); draw(); return; }
   const p=ptr(e);
   if(!drag){ cv.style.cursor = handleAt(p)?"grab": (hit(p.x,p.y)?"move":"default"); return; }
   const it=drag.it; drag.moved=true;
@@ -2181,7 +2218,10 @@ cv.addEventListener("pointermove",e=>{
   else if(drag.mode==="scale"){ it.manual=true; it.scale = Math.max(.25,Math.min(4, drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/Math.max(drag.d0,1))); }
   draw();
 });
+function endTouch(e){ touches.delete(e.pointerId); if(pinch&&touches.size<2){ const pc=pinch; pinch=null; if(pc.moved) commit("Pinch "+nameOf(pc.it)); } }
+cv.addEventListener("pointercancel",e=>{ endTouch(e); drag=null; });
 cv.addEventListener("pointerup",e=>{
+  endTouch(e);
   if(!drag) return; const d=drag; drag=null; const p=ptr(e);
   $("#trash").classList.remove("on","hot");
   if(!d.moved) return;
@@ -2424,7 +2464,7 @@ function renderThumbs(){
 let uiT=0; function scheduleUI(){ clearTimeout(uiT); uiT=setTimeout(()=>{ renderThumbs(); renderAI(); },120); }
 function saveDraft(){ try{ localStorage.setItem("fibofleurs_draft",snapshot()); }catch(e){} }
 function refresh(redraw=true){
-  $("#empty").style.display=items.length?"none":"flex";
+  $("#empty").style.display=items.length?"none":"flex"; document.body.classList.toggle("hasitems",items.length>0);
   renderStems(); renderAI(); renderHistory(); renderBar(); renderBg(); renderThumbs(); saveDraft(); if(redraw) draw(); else draw();
 }
 
