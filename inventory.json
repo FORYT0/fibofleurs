@@ -399,7 +399,7 @@
       "name": "Gypsophila \u00b7 Sprig",
       "family": "GYP",
       "layer_role": "filler",
-      "diameter_mm": 140,
+      "diameter_mm": 115,
       "baseline_price_kes": 60,
       "files": {
         "hd": "botanical-assets/hd/gypsophila-sprig-aerial.webp",
@@ -413,7 +413,7 @@
       "name": "Asparagus Fern \u00b7 Plumosa",
       "family": "ASP",
       "layer_role": "foliage",
-      "diameter_mm": 180,
+      "diameter_mm": 140,
       "baseline_price_kes": 40,
       "files": {
         "hd": "botanical-assets/hd/asparagus-plumosa-aerial.webp",
@@ -427,7 +427,7 @@
       "name": "Eucalyptus \u00b7 Silver Dollar",
       "family": "EUC",
       "layer_role": "foliage",
-      "diameter_mm": 150,
+      "diameter_mm": 120,
       "baseline_price_kes": 45,
       "files": {
         "hd": "botanical-assets/hd/eucalyptus-silver-dollar.webp",
@@ -441,7 +441,7 @@
       "name": "Eucalyptus \u00b7 Seeded",
       "family": "EUC",
       "layer_role": "foliage",
-      "diameter_mm": 130,
+      "diameter_mm": 110,
       "baseline_price_kes": 45,
       "files": {
         "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
@@ -455,7 +455,7 @@
       "name": "Olive Branch",
       "family": "OLE",
       "layer_role": "foliage",
-      "diameter_mm": 150,
+      "diameter_mm": 120,
       "baseline_price_kes": 50,
       "files": {
         "hd": "botanical-assets/hd/olea-olive.webp",
@@ -469,7 +469,7 @@
       "name": "Ruscus \u00b7 Italian",
       "family": "RUS",
       "layer_role": "foliage",
-      "diameter_mm": 140,
+      "diameter_mm": 115,
       "baseline_price_kes": 45,
       "files": {
         "hd": "botanical-assets/hd/ruscus-italian.webp",

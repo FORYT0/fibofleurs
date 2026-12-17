@@ -114,6 +114,11 @@ h3{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:va
 #modal{background:#fff;border-radius:16px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
 body.embed #ordersBtn,body.embed .tag{display:none}
 body.locked #ordersBtn{display:none}
+#bgrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d4d4d4;padding:0;overflow:hidden;background:none;transition:.12s}
+.sw canvas{width:100%;height:100%;display:block}
+.sw:hover{transform:scale(1.12)}
+.sw.on{box-shadow:0 0 0 2px var(--accent)}
 /* modal */
 #modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 #modal .hd h2{margin:0;font-size:18px;font-family:Georgia,serif;flex:1}
@@ -192,6 +197,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       <button class="btn sm" id="bClear">Clear</button>
       <button class="btn sm" id="bPng">Save picture</button>
     </div>
+    <div id="bgrow"></div>
     <div id="canvasWrap">
       <div id="cvBox">
         <canvas id="cv" width="1000" height="1000"></canvas>
@@ -623,7 +629,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       "name": "Gypsophila \u00b7 Sprig",
       "family": "GYP",
       "layer_role": "filler",
-      "diameter_mm": 140,
+      "diameter_mm": 115,
       "baseline_price_kes": 60,
       "files": {
         "hd": "botanical-assets/hd/gypsophila-sprig-aerial.webp",
@@ -637,7 +643,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       "name": "Asparagus Fern \u00b7 Plumosa",
       "family": "ASP",
       "layer_role": "foliage",
-      "diameter_mm": 180,
+      "diameter_mm": 140,
       "baseline_price_kes": 40,
       "files": {
         "hd": "botanical-assets/hd/asparagus-plumosa-aerial.webp",
@@ -651,7 +657,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       "name": "Eucalyptus \u00b7 Silver Dollar",
       "family": "EUC",
       "layer_role": "foliage",
-      "diameter_mm": 150,
+      "diameter_mm": 120,
       "baseline_price_kes": 45,
       "files": {
         "hd": "botanical-assets/hd/eucalyptus-silver-dollar.webp",
@@ -665,7 +671,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       "name": "Eucalyptus \u00b7 Seeded",
       "family": "EUC",
       "layer_role": "foliage",
-      "diameter_mm": 130,
+      "diameter_mm": 110,
       "baseline_price_kes": 45,
       "files": {
         "hd": "botanical-assets/hd/eucalyptus-seeded.webp",
@@ -679,7 +685,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       "name": "Olive Branch",
       "family": "OLE",
       "layer_role": "foliage",
-      "diameter_mm": 150,
+      "diameter_mm": 120,
       "baseline_price_kes": 50,
       "files": {
         "hd": "botanical-assets/hd/olea-olive.webp",
@@ -693,7 +699,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       "name": "Ruscus \u00b7 Italian",
       "family": "RUS",
       "layer_role": "foliage",
-      "diameter_mm": 140,
+      "diameter_mm": 115,
       "baseline_price_kes": 45,
       "files": {
         "hd": "botanical-assets/hd/ruscus-italian.webp",
@@ -1649,10 +1655,11 @@ table.orders td.r,table.orders th.r{text-align:right}
 <script>
 "use strict";
 /* ================= CONFIG ================= */
-const CANVAS_MM = 380;
+const CANVAS_MM = 320;
 const PX_PER_MM = 1000 / CANVAS_MM;
 const FILL = 0.88;
-const RANK = {vessel:0, wrap:1, foliage:2, focal:3, secondary:4, filler:5};
+const RANK = {vessel:0, wrap:1, foliage:2, filler:3, secondary:4, focal:5};
+const ROLE_SCALE = {focal:1, secondary:.92, foliage:.86, filler:.78, wrap:.8, vessel:.8};
 const ROLE_LABEL = {all:"All", focal:"Focal blooms", secondary:"Accents", filler:"Filler", foliage:"Greenery", base:"Wraps"};
 const PRESETS = {
   "Blush romance": {seed:11, wrap:"wrap-ivory-linen", foliage:["eucalyptus-silver-dollar","eucalyptus-silver-dollar","olea-olive","asparagus-plumosa-aerial"], focal:["rosa-blush-garden","rosa-blush-garden","paeonia-soft-white","rosa-warm-cream","dahlia-ivory"], secondary:["ranunculus-soft-pink","ranunculus-soft-pink","ranunculus-vanilla","eustoma-pale-peach","ranunculus-peach-pink"], filler:["gypsophila-sprig-aerial","gypsophila-sprig-aerial","gypsophila-sprig-aerial"]},
@@ -1682,18 +1689,19 @@ function toast(m, actLabel, actFn){
 /* ================= STATE & HISTORY (undo / redo / edit stamps) ================= */
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 let items = [], sel = null, uidN = 1, roleFilter = "all", query = "";
-let hist = [], hIdx = 0, askReply = null;
+let hist = [], hIdx = 0, askReply = null, bg = "slate";
 const imgCache = {}, INFO = {};
 let imgFailed = 0;
 
-const snapshot = () => JSON.stringify({items,uidN});
+const snapshot = () => JSON.stringify({items,uidN,bg});
 function commit(label){
+  fitWrap();
   hist = hist.slice(0,hIdx+1); hist.push({label,data:snapshot(),t:Date.now()}); if(hist.length>200) hist.shift();
   hIdx = hist.length-1; askReply=null; refresh();
 }
 function restore(i){
   if(i<0||i>=hist.length) return;
-  const s=JSON.parse(hist[i].data); items=s.items; uidN=Math.max(uidN,s.uidN); hIdx=i; sel=null; refresh();
+  const s=JSON.parse(hist[i].data); items=s.items; if(s.bg&&BGS[s.bg]) bg=s.bg; uidN=Math.max(uidN,s.uidN); hIdx=i; sel=null; refresh();
 }
 const undo=()=>{ if(hIdx>0){ const l=hist[hIdx].label; restore(hIdx-1); toast("Undid: "+l,"Redo",redo);} };
 const redo=()=>{ if(hIdx<hist.length-1){ restore(hIdx+1); toast("Redid: "+hist[hIdx].label); } };
@@ -1768,17 +1776,15 @@ function hit(px,py){
 }
 
 /* ================= RENDER ================= */
-function render(g, size, tier, overlay, list=items){
+function render(g, size, tier, overlay, list=items, bgName=bg){
   const k = size/1000;
   g.save(); g.clearRect(0,0,size,size);
-  const gr = g.createRadialGradient(size*.5,size*.45,size*.1,size*.5,size*.5,size*.75);
-  gr.addColorStop(0,"#f6eee3"); gr.addColorStop(1,"#e6d9c8");
-  g.fillStyle=gr; g.fillRect(0,0,size,size);
+  g.drawImage(bgCanvas(bgName,size),0,0);
   for(const it of ordered(list)){
     const im = getImg(it.sku,tier); if(!im._ok) continue;
     const s = itemSize(it)*k;
     g.save(); g.translate(it.x*k,it.y*k); g.rotate(it.rot); if(it.flip) g.scale(-1,1);
-    g.shadowColor="rgba(40,25,10,.28)"; g.shadowBlur=14*k; g.shadowOffsetX=3*k; g.shadowOffsetY=7*k;
+    g.shadowColor=BGS[bgName].dark?"rgba(0,0,0,.55)":"rgba(40,25,10,.30)"; g.shadowBlur=16*k; g.shadowOffsetX=3*k; g.shadowOffsetY=8*k;
     g.drawImage(im,-s/2,-s/2,s,s);
     g.restore();
   }
@@ -1799,6 +1805,55 @@ function render(g, size, tier, overlay, list=items){
   g.restore();
 }
 let raf=0; function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0; render(ctx,1000,"hd",true);}); }
+
+
+/* ================= AUTO PROPORTIONS: wrap fits the bouquet ================= */
+function fitWrap(){
+  const w=items.find(i=>BYSKU[i.sku].layer_role==="wrap"); if(!w||w.manual) return;
+  const others=items.filter(i=>!["wrap","vessel"].includes(BYSKU[i.sku].layer_role));
+  w.x=500; w.y=500;
+  if(!others.length){ w.scale=.8; return; }
+  let ext=0; for(const i of others) ext=Math.max(ext,Math.hypot(i.x-500,i.y-500)+itemSize(i)*FILL*0.3);
+  const target=ext*2*1.16, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
+  w.scale=Math.max(.45,Math.min(2.2,target/diam));
+}
+
+/* ================= BACKDROPS (procedural, no image files) ================= */
+const BGS={
+ slate:{name:"Studio slate",dark:1,draw:(g,s)=>rad(g,s,"#3b4046","#121416")},
+ midnight:{name:"Midnight",dark:1,draw:(g,s)=>rad(g,s,"#243558","#080d1c")},
+ sage:{name:"Sage",draw:(g,s)=>{rad(g,s,"#a9bfa4","#5f7c5d");grain(g,s,.05);}},
+ blush:{name:"Blush",draw:(g,s)=>{rad(g,s,"#f7d9df","#d9909f");grain(g,s,.03);}},
+ clay:{name:"Terracotta",dark:1,draw:(g,s)=>{rad(g,s,"#cf7a5e","#8a3f2c");grain(g,s,.09);}},
+ sunset:{name:"Sunset",draw:(g,s)=>{const gr=g.createLinearGradient(0,0,s,s);gr.addColorStop(0,"#ffb88c");gr.addColorStop(.5,"#e8667a");gr.addColorStop(1,"#5b2a6e");g.fillStyle=gr;g.fillRect(0,0,s,s);}},
+ marble:{name:"Marble",draw:(g,s,r)=>{rad(g,s,"#fbfbfa","#dcdde0");for(let n=0;n<9;n++){let x=r()*s,y=r()*s,a=r()*6.28;g.beginPath();g.moveTo(x,y);for(let k=0;k<30;k++){a+=(r()-.5)*.45;x+=Math.cos(a)*s*.035;y+=Math.sin(a)*s*.035;g.lineTo(x,y);}g.strokeStyle="rgba(130,135,150,"+(.04+r()*.05)+")";g.lineWidth=s*(.01+r()*.02);g.stroke();g.strokeStyle="rgba(90,95,110,"+(.12+r()*.18)+")";g.lineWidth=s*.0009;g.stroke();}}},
+ oak:{name:"Oak table",dark:1,draw:(g,s,r)=>{const pl=5,h=s/pl;for(let p=0;p<pl;p++){const l=36+r()*10;g.fillStyle=`hsl(${26+r()*6},${42+r()*8}%,${l}%)`;g.fillRect(0,p*h,s,h);for(let n=0;n<60;n++){const y=p*h+r()*h;g.beginPath();g.moveTo(0,y);for(let x=0;x<=s;x+=s/30)g.lineTo(x,y+Math.sin(x*.01+n)*h*.03+Math.sin(x*.003+p)*h*.05);g.strokeStyle=`rgba(50,25,8,${.05+r()*.12})`;g.lineWidth=s*.0015;g.stroke();}g.fillStyle="rgba(30,12,4,.55)";g.fillRect(0,p*h,s,s*.0025);}rad(g,s,"rgba(255,230,190,.18)","rgba(0,0,0,.28)");}},
+ terrazzo:{name:"Terrazzo",draw:(g,s,r)=>{g.fillStyle="#e6e3de";g.fillRect(0,0,s,s);const cols=["#c8745a","#8aa58a","#2f3438","#f6f4f0","#d9a6a0","#a9b7c6"];for(let n=0;n<260;n++){const x=r()*s,y=r()*s,rr=s*(.006+r()*.02),a=r()*6.28;g.beginPath();for(let k=0;k<6;k++){const aa=a+k*1.047,q=rr*(.65+r()*.5);k?g.lineTo(x+Math.cos(aa)*q,y+Math.sin(aa)*q):g.moveTo(x+Math.cos(aa)*q,y+Math.sin(aa)*q);}g.closePath();g.fillStyle=cols[Math.floor(r()*cols.length)];g.fill();}}},
+ garden:{name:"Garden",dark:1,draw:(g,s,r)=>{rad(g,s,"#6f9a5a","#1d3a22");bokeh(g,s,r,["#c8e6a0","#9fd08a","#fff2a8"],36,.2);}},
+ bokeh:{name:"Night bokeh",dark:1,draw:(g,s,r)=>{rad(g,s,"#1f1b34","#07060f");bokeh(g,s,r,["#ffb86b","#ff7aa8","#7ab8ff","#ffe08a"],44,.28);}},
+ paper:{name:"Studio white",draw:(g,s)=>{rad(g,s,"#ffffff","#e7e8ea");}}
+};
+function rad(g,s,c0,c1){const gr=g.createRadialGradient(s*.5,s*.45,s*.05,s*.5,s*.5,s*.78);gr.addColorStop(0,c0);gr.addColorStop(1,c1);g.fillStyle=gr;g.fillRect(0,0,s,s);}
+function grain(g,s,a){for(let n=0;n<s*s/90;n++){g.fillStyle=Math.random()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(Math.random()*s,Math.random()*s,1.4,1.4);}}
+function bokeh(g,s,r,cols,n,a){for(let i=0;i<n;i++){const x=r()*s,y=r()*s,rr=s*(.02+r()*.07),c=cols[Math.floor(r()*cols.length)];const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,c+"cc");gr.addColorStop(.7,c+"55");gr.addColorStop(1,c+"00");g.globalAlpha=a+r()*.2;g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill();}g.globalAlpha=1;}
+const bgCache={};
+function bgCanvas(name,size){
+  const key=name+"|"+size; if(bgCache[key]) return bgCache[key];
+  const c=document.createElement("canvas"); c.width=c.height=size; const g=c.getContext("2d");
+  let a=(name.length*2654435761)>>>0; const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  BGS[name].draw(g,size,r);
+  const v=g.createRadialGradient(size/2,size/2,size*.35,size/2,size/2,size*.75); v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,.22)"); g.fillStyle=v; g.fillRect(0,0,size,size);
+  return bgCache[key]=c;
+}
+function setBg(n){ if(!BGS[n]||n===bg) return; bg=n; commit("Backdrop: "+BGS[n].name); }
+function renderBg(){
+  const box=$("#bgrow"); if(!box.children.length){
+    box.innerHTML='<span style="color:var(--muted);font-size:12px;margin-right:4px">Backdrop</span>';
+    Object.keys(BGS).forEach(k=>{ const b=document.createElement("button"); b.className="sw"; b.title=BGS[k].name; b.dataset.k=k; const c=document.createElement("canvas"); c.width=c.height=44; c.getContext("2d").drawImage(bgCanvas(k,44),0,0); b.appendChild(c); b.onclick=()=>setBg(k); box.appendChild(b); });
+  }
+  box.querySelectorAll(".sw").forEach(b=>b.classList.toggle("on",b.dataset.k===bg));
+  $("#empty").style.color=BGS[bg].dark?"#d8d2c8":"#6b5d4f"; $("#empty .big").style.color=BGS[bg].dark?"#fff":"#4a3d30"; $("#empty .ring").style.borderColor=BGS[bg].dark?"#ffffff55":"#00000033";
+}
 
 /* ================= POINTER ================= */
 let drag=null;
@@ -1832,7 +1887,7 @@ cv.addEventListener("pointermove",e=>{
     const o=outside(p); $("#trash").classList.add("on"); $("#trash").classList.toggle("hot",o);
   }
   else if(drag.mode==="rot"){ it.rot = drag.rot0 + (Math.atan2(p.y-drag.cy,p.x-drag.cx)-drag.a0); }
-  else if(drag.mode==="scale"){ it.scale = Math.max(.25,Math.min(4, drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/Math.max(drag.d0,1))); }
+  else if(drag.mode==="scale"){ it.manual=true; it.scale = Math.max(.25,Math.min(4, drag.s0*Math.hypot(p.x-drag.cx,p.y-drag.cy)/Math.max(drag.d0,1))); }
   draw();
 });
 cv.addEventListener("pointerup",e=>{
@@ -1847,7 +1902,7 @@ cv.addEventListener("pointerup",e=>{
 let wheelT=0;
 cv.addEventListener("wheel",e=>{
   const it=items.find(i=>i.uid===sel); if(!it) return; e.preventDefault();
-  it.scale=Math.max(.25,Math.min(4,it.scale*(e.deltaY<0?1.06:.94))); draw();
+  it.manual=true; it.scale=Math.max(.25,Math.min(4,it.scale*(e.deltaY<0?1.06:.94))); draw();
   clearTimeout(wheelT); wheelT=setTimeout(()=>commit("Resize "+nameOf(it)),450);
 },{passive:false});
 
@@ -1868,7 +1923,7 @@ function addItem(sku, pos={}, label, noCommit){
   const inv = BYSKU[sku], base=(inv.layer_role==="wrap"||inv.layer_role==="vessel");
   if(base) items = items.filter(i=>BYSKU[i.sku].layer_role!==inv.layer_role);
   const n=items.length, ang=n*2.399963, rad=Math.min(30+n*9,200);
-  const it = Object.assign({uid:uidN++,sku,x:base?500:500+Math.cos(ang)*rad,y:base?500:500+Math.sin(ang)*rad,rot:Math.random()*6.283,scale:1,flip:Math.random()<.5,z:uidN},pos);
+  const it = Object.assign({uid:uidN++,sku,x:base?500:500+Math.cos(ang)*rad,y:base?500:500+Math.sin(ang)*rad,rot:Math.random()*6.283,scale:ROLE_SCALE[inv.layer_role]||1,flip:Math.random()<.5,z:uidN},pos);
   items.push(it); sel=it.uid; getImg(sku);
   if(!noCommit) commit(label||("Add "+inv.name));
   return it;
@@ -1877,8 +1932,8 @@ function op(label,fn){ const it=cur(); if(!it) return; fn(it); commit(label+" "+
 function removeSel(){ const it=cur(); if(!it) return; items=items.filter(i=>i.uid!==it.uid); sel=null; commit("Remove "+nameOf(it)); toast("Removed "+nameOf(it),"Undo",undo); }
 $("#bRotL").onclick=()=>op("Rotate",i=>i.rot-=Math.PI/12);
 $("#bRotR").onclick=()=>op("Rotate",i=>i.rot+=Math.PI/12);
-$("#bSmall").onclick=()=>op("Resize",i=>i.scale=Math.max(.25,i.scale*.92));
-$("#bBig").onclick=()=>op("Resize",i=>i.scale=Math.min(4,i.scale*1.08));
+$("#bSmall").onclick=()=>op("Resize",i=>{i.manual=true;i.scale=Math.max(.25,i.scale*.92);});
+$("#bBig").onclick=()=>op("Resize",i=>{i.manual=true;i.scale=Math.min(4,i.scale*1.08);});
 $("#bFlip").onclick=()=>op("Flip",i=>i.flip=!i.flip);
 $("#bFwd").onclick=()=>op("Bring forward",i=>i.z=Math.max(...items.map(x=>x.z))+1);
 $("#bBack").onclick=()=>op("Send back",i=>i.z=Math.min(...items.map(x=>x.z))-1);
@@ -1907,11 +1962,13 @@ addEventListener("keydown",e=>{
 
 /* ================= LAYOUT ENGINE (semi-automatic arranging) ================= */
 function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-const RINGS={foliage:[130,190,true],secondary:[90,150,false],focal:[0,85,false],filler:[140,200,true]};
+const RINGS={foliage:[135,195,true],secondary:[85,140,false],focal:[0,70,false],filler:[110,185,true]};
 function placeOnRing(list,role,rand,startUid){
   const [r0,r1,outward]=RINGS[role];
   return list.map((it,i)=>{ const n=list.length,a=i/n*6.283+rand()*.6, r=role==="focal"&&n===1?0:r0+(r1-r0)*((i*.618)%1);
-    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=outward?a+Math.PI/2+(rand()-.5)*.6:rand()*6.283; return it; });
+    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=outward?a+Math.PI/2+(rand()-.5)*.6:rand()*6.283;
+    if(!it.manual){ const b=ROLE_SCALE[role]; it.scale=role==="focal"?(i===0?b*1.12:b*(.96+rand()*.1)):b*(.94+rand()*.12); }
+    return it; });
 }
 function autoArrange(){
   const rand=rng(Date.now()&0xffff);
@@ -2077,7 +2134,7 @@ let uiT=0; function scheduleUI(){ clearTimeout(uiT); uiT=setTimeout(()=>{ render
 function saveDraft(){ try{ localStorage.setItem("fibofleurs_draft",snapshot()); }catch(e){} }
 function refresh(redraw=true){
   $("#empty").style.display=items.length?"none":"flex";
-  renderStems(); renderAI(); renderHistory(); renderBar(); saveDraft(); if(redraw) draw(); else draw();
+  renderStems(); renderAI(); renderHistory(); renderBar(); renderBg(); renderThumbs(); saveDraft(); if(redraw) draw(); else draw();
 }
 
 /* ================= EXPORT ================= */
@@ -2239,7 +2296,7 @@ $("#ordersBtn").onclick=()=>{
   const lock=qp.get('shop');
   if(lock){ const f=SHOPS.filter(s=>s.id===lock); if(f.length){ SHOPS=f; document.body.classList.add('locked'); } } INV.forEach(i=>{BYSKU[i.sku]=i; BYID[i.id]=i;});
   let restored=false;
-  try{ const d=JSON.parse(localStorage.getItem("fibofleurs_draft")||"null"); if(d&&d.items&&d.items.length&&d.items.every(i=>BYSKU[i.sku])){ items=d.items; uidN=d.uidN||100; restored=true; } }catch(e){}
+  try{ const d=JSON.parse(localStorage.getItem("fibofleurs_draft")||"null"); if(d&&d.items&&d.items.length&&d.items.every(i=>BYSKU[i.sku])){ items=d.items; uidN=d.uidN||100; if(d.bg&&BGS[d.bg]) bg=d.bg; restored=true; } }catch(e){}
   hist=[{label:restored?"Restored last session":"Blank table",data:snapshot(),t:Date.now()}]; hIdx=0;
   INV.filter(i=>i.active).forEach(i=>getImg(i.sku));
   items.forEach(i=>getImg(i.sku));
