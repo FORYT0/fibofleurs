@@ -2661,6 +2661,7 @@ function buildPresetItems(name){
   const mk=id=>{ const inv=BYID[id]; return inv?{uid:u++,sku:inv.sku,x:500,y:500,rot:0,scale:1,flip:rand()<.5,z:u}:null; };
   const w=mk(P.wrap); if(w) out.push(w);
   for(const role of ["foliage","secondary","focal","filler"]) out.push(...placeOnRing(P[role].map(mk).filter(Boolean),role,rand));
+  fitWrap(out);
   return out;
 }
 function presetPrice(name){ const P=PRESETS[name]; return [P.wrap,...P.foliage,...P.focal,...P.secondary,...P.filler].reduce((a,id)=>a+(BYID[id]?BYID[id].baseline_price_kes:0),0); }
