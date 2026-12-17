@@ -219,6 +219,9 @@ input.bad{border-color:#d44!important}
 .shrow input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:#e4e4e4}
 .shrow input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:var(--accent)}
 .shrow input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+
+#cvBox.bare #cv{background:transparent;box-shadow:none}
+#cvBox.bare.dropping #cv{box-shadow:0 0 0 3px var(--accent)}
 /* modal */
 #modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 #modal .hd h2{margin:0;font-size:18px;font-family:Georgia,serif;flex:1}
@@ -2454,7 +2457,7 @@ function hit(px,py){
 function render(g, size, tier, overlay, list=items, bgName=bg){
   const k = size/1000;
   g.save(); g.clearRect(0,0,size,size);
-  g.drawImage(bgCanvas(bgName,size),0,0);
+  if(!(overlay&&bgName==="shadow")) g.drawImage(bgCanvas(bgName,size),0,0);
   for(const it of ordered(list)){
     const im = getImg(it.sku,tier); if(!im._ok) continue;
     const s = itemSize(it)*k;
@@ -2498,7 +2501,7 @@ function fitWrap(list=items){
 
 /* ================= BACKDROPS (procedural, no image files) ================= */
 const BGS={
- shadow:{name:"Soft shadow",draw:(g,s)=>{rad(g,s,"#f3f0eb","#cbc5bc");grain(g,s,.03);}},
+ shadow:{name:"Shadow only (no surface)",draw:(g,s)=>{g.fillStyle="#f4f2ee";g.fillRect(0,0,s,s);}},
  slate:{name:"Studio slate",dark:1,draw:(g,s)=>rad(g,s,"#3b4046","#121416")},
  midnight:{name:"Midnight",dark:1,draw:(g,s)=>rad(g,s,"#243558","#080d1c")},
  sage:{name:"Sage",draw:(g,s)=>{rad(g,s,"#a9bfa4","#5f7c5d");grain(g,s,.05);}},
@@ -2532,6 +2535,7 @@ function renderBg(){
     Object.keys(BGS).forEach(k=>{ const b=document.createElement("button"); b.className="sw"; b.title=BGS[k].name; b.setAttribute("aria-label",BGS[k].name); b.dataset.k=k; const c=document.createElement("canvas"); c.width=c.height=44; c.getContext("2d").drawImage(bgCanvas(k,44),0,0); b.appendChild(c); b.onclick=()=>{setBg(k);}; b.onmouseenter=()=>{$("#bgname").textContent=BGS[k].name;}; b.onfocus=b.onmouseenter; box.appendChild(b); });
   }
   box.querySelectorAll(".sw").forEach(b=>b.classList.toggle("on",b.dataset.k===bg)); $("#bgname").textContent=BGS[bg].name;
+  $("#cvBox").classList.toggle("bare",bg==="shadow");
   $("#empty").style.color=BGS[bg].dark?"#d8d2c8":"#6b5d4f"; $("#empty .big").style.color=BGS[bg].dark?"#fff":"#4a3d30"; $("#empty .ring").style.borderColor=BGS[bg].dark?"#ffffff55":"#00000033";
 }
 
