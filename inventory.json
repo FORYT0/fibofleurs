@@ -560,6 +560,132 @@
         "4k": "botanical-assets/4k/asparagus-plumosa.png"
       },
       "active": false
+    },
+    {
+      "sku": "FF-STA-001",
+      "id": "statice-purple",
+      "name": "Statice \u00b7 Purple",
+      "family": "STA",
+      "layer_role": "secondary",
+      "diameter_mm": 90,
+      "baseline_price_kes": 70,
+      "files": {
+        "hd": "botanical-assets/hd/statice-purple.webp",
+        "4k": "botanical-assets/4k/statice-purple.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-SOL-001",
+      "id": "solidago-golden",
+      "name": "Solidago \u00b7 Golden",
+      "family": "SOL",
+      "layer_role": "filler",
+      "diameter_mm": 110,
+      "baseline_price_kes": 50,
+      "files": {
+        "hd": "botanical-assets/hd/solidago-golden.webp",
+        "4k": "botanical-assets/4k/solidago-golden.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-WAX-001",
+      "id": "waxflower-blush",
+      "name": "Waxflower \u00b7 Blush",
+      "family": "WAX",
+      "layer_role": "filler",
+      "diameter_mm": 90,
+      "baseline_price_kes": 80,
+      "files": {
+        "hd": "botanical-assets/hd/waxflower-blush.webp",
+        "4k": "botanical-assets/4k/waxflower-blush.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-SAN-001",
+      "id": "santini-white",
+      "name": "Santini \u00b7 White",
+      "family": "SAN",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 60,
+      "files": {
+        "hd": "botanical-assets/hd/santini-white.webp",
+        "4k": "botanical-assets/4k/santini-white.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HYP-001",
+      "id": "hypericum-red",
+      "name": "Hypericum \u00b7 Red Berry",
+      "family": "HYP",
+      "layer_role": "secondary",
+      "diameter_mm": 70,
+      "baseline_price_kes": 70,
+      "files": {
+        "hd": "botanical-assets/hd/hypericum-red.webp",
+        "4k": "botanical-assets/4k/hypericum-red.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-LEA-001",
+      "id": "leaf-glossy-green",
+      "name": "Leaf \u00b7 Glossy Green",
+      "family": "LEA",
+      "layer_role": "foliage",
+      "diameter_mm": 110,
+      "baseline_price_kes": 40,
+      "files": {
+        "hd": "botanical-assets/hd/leaf-glossy-green.webp",
+        "4k": "botanical-assets/4k/leaf-glossy-green.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-EUC-003",
+      "id": "eucalyptus-sprig",
+      "name": "Eucalyptus \u00b7 Sprig",
+      "family": "EUC",
+      "layer_role": "foliage",
+      "diameter_mm": 100,
+      "baseline_price_kes": 45,
+      "files": {
+        "hd": "botanical-assets/hd/eucalyptus-sprig.webp",
+        "4k": "botanical-assets/4k/eucalyptus-sprig.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HYD-002",
+      "id": "hydrangea-white-head",
+      "name": "Hydrangea \u00b7 White Head",
+      "family": "HYD",
+      "layer_role": "focal",
+      "diameter_mm": 110,
+      "baseline_price_kes": 350,
+      "files": {
+        "hd": "botanical-assets/hd/hydrangea-white-head.webp",
+        "4k": "botanical-assets/4k/hydrangea-white-head.png"
+      },
+      "active": true
+    },
+    {
+      "sku": "FF-HYD-003",
+      "id": "hydrangea-blue-head",
+      "name": "Hydrangea \u00b7 Blue Head",
+      "family": "HYD",
+      "layer_role": "focal",
+      "diameter_mm": 110,
+      "baseline_price_kes": 380,
+      "files": {
+        "hd": "botanical-assets/hd/hydrangea-blue-head.webp",
+        "4k": "botanical-assets/4k/hydrangea-blue-head.png"
+      },
+      "active": true
     }
   ]
 }
