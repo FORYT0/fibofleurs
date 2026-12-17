@@ -3241,6 +3241,7 @@ $("#ordersBtn").onclick=()=>{
   let restored=false;
   try{ const d=JSON.parse(localStorage.getItem("fibofleurs_draft")||"null"); if(d&&d.items&&d.items.length&&d.items.every(i=>BYSKU[i.sku])){ items=d.items.filter(i=>BYSKU[i.sku].active); uidN=d.uidN||100; if(d.bg&&BGS[d.bg]) bg=d.bg; restored=items.length>0; } }catch(e){}
   const shared=loadShared(); if(shared) restored=true;
+  if(restored) fitWrap();
   hist=[{label:shared?"Opened shared bouquet":restored?"Restored last session":"Blank table",data:snapshot(),t:Date.now()}]; hIdx=0;
   INV.filter(i=>i.active).forEach(i=>getImg(i.sku));
   items.forEach(i=>getImg(i.sku));
