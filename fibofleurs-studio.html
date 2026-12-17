@@ -77,7 +77,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
 #stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 14px 12px;gap:8px;background:var(--bg)}
 #bar{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 6px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
-#chip{white-space:nowrap;font-size:12.5px;color:var(--ink2);padding:0 6px;font-weight:500}
+#chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;font-size:12.5px;color:var(--ink2);padding:0 6px;font-weight:500}
 .popwrap{position:relative}
 #bgpop{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:12px;z-index:20;width:262px}
 #bgpop[hidden]{display:none}
@@ -96,6 +96,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 #empty .orn{margin:2px 0 8px}
 #empty .ring{width:150px;height:150px;border:2px dashed;border-radius:50%;margin-bottom:12px;animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.05);opacity:.6}}
+#sizeTag{position:absolute;left:14px;bottom:10px;font-size:11.5px;color:rgba(70,50,40,.62);letter-spacing:.2px;pointer-events:none;text-shadow:0 0 4px #fff,0 0 4px #fff}
 #trash{position:absolute;right:12px;top:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;color:var(--muted);opacity:0;transition:.15s;pointer-events:none}
 #trash.on{opacity:1}
 #trash.hot{background:#c0392b;color:#fff;border-color:#c0392b}
@@ -363,7 +364,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       <div class="sp"></div>
       <div class="popwrap">
         <button class="btn sm" id="bgBtn" data-i="palette" aria-haspopup="true" aria-expanded="false">Backdrop</button>
-        <div id="bgpop" role="menu" hidden><div class="shrow"><label for="shSlider">Shadow <b id="shVal"></b></label><input type="range" id="shSlider" min="0" max="100" step="5"></div><div id="bgrow"></div><div id="bgname"></div></div>
+        <div id="bgpop" role="menu" hidden><div class="shrow"><label for="shSlider">Shadow <b id="shVal"></b></label><input type="range" id="shSlider" min="0" max="100" step="5"></div><div class="shrow"><label for="ringChk">Size rings (cm / mm)</label><input type="checkbox" id="ringChk"></div><div id="bgrow"></div><div id="bgname"></div></div>
       </div>
       <button class="btn sm" id="ideasBtn" data-i="bulb" aria-expanded="true">Ideas</button>
       <button class="btn sm" id="bArrange" data-i="wand" data-tip="Re-arrange automatically">Arrange</button>
@@ -374,7 +375,7 @@ table.orders td.r,table.orders th.r{text-align:right}
       <div id="cvBox">
         <canvas id="cv" width="1000" height="1000" tabindex="0" role="img" aria-label="Bouquet design table. Select a stem, then use arrow keys to move it."></canvas>
         <div id="empty"><div class="ring"></div><div class="big">Start your bouquet</div><svg class="orn" viewBox="0 0 84 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h76"/><path d="M30 12c-3-6-8-7-11-6 1 4 5 7 11 6zM54 12c3-6 8-7 11-6-1 4-5 7-11 6zM30 12c-3 6-8 7-11 6 1-4 5-7 11-6zM54 12c3 6 8 7 11 6-1-4-5-7-11-6z"/><circle cx="42" cy="12" r="2.4" fill="currentColor"/></svg><div>Add a stem, pick a suggested bouquet, or ask Fibo.</div></div>
-        <div id="trash">Drop here to remove</div>
+        <div id="sizeTag" aria-live="polite"></div><div id="trash">Drop here to remove</div>
         <div id="ftool" role="toolbar" aria-label="Selected stem controls" hidden>
           <button class="ib" id="bRotL" data-i="rotl" data-tip="Rotate left  [" aria-label="Rotate left"></button>
           <button class="ib" id="bRotR" data-i="rotr" data-tip="Rotate right  ]" aria-label="Rotate right"></button>
@@ -2368,7 +2369,7 @@ table.orders td.r,table.orders th.r{text-align:right}
 <script>
 "use strict";
 /* ================= CONFIG ================= */
-const CANVAS_MM = 320;
+const CANVAS_MM = 440;
 const PX_PER_MM = 1000 / CANVAS_MM;
 const FILL = 0.88;
 const RANK = {vessel:0, wrap:1, foliage:2, filler:3, secondary:4, focal:5};
@@ -2489,6 +2490,24 @@ function hit(px,py){
   return null;
 }
 
+
+/* ================= SIZE RINGS (subtle, overlay only) ================= */
+let ringsOn=(()=>{ try{ return localStorage.getItem("fibofleurs_rings")!=="0"; }catch(e){ return true; } })();
+function bouquetDiaMM(list=items){ let ext=0; for(const i of list){ const r=BYSKU[i.sku].layer_role; if(r==="wrap"||r==="vessel") continue; ext=Math.max(ext,Math.hypot(i.x-500,i.y-500)+itemSize(i)*FILL/2); } return ext*2/PX_PER_MM; }
+const sizeCm=()=>{ const d=bouquetDiaMM(); return d>0?Math.round(d/10):0; };
+function drawRings(g,pass){
+  if(!ringsOn) return; const d=bouquetDiaMM(); if(d<=0) return;
+  const pu=1000/Math.max(cv.getBoundingClientRect().height,1), top=Math.ceil(d/50)*50+50, edge=d/2*PX_PER_MM, cur=Math.ceil(d/50)*50;
+  g.save(); g.textAlign="center"; g.textBaseline="middle"; g.lineCap="round";
+  for(let m=100;m<=Math.min(top,CANVAS_MM*1.25);m+=50){
+    const r=m/2*PX_PER_MM, hot=m===cur;
+    if(pass===0){ g.lineWidth=1.1*pu; g.strokeStyle=hot?"rgba(70,50,40,.38)":"rgba(70,50,40,.2)"; g.setLineDash([2*pu,6*pu]); g.beginPath(); g.arc(500,500,r,0,6.2832); g.stroke(); }
+    else if(r>edge+8*pu){ const an=[-.55,-.18,.2,.57][(m/50)%4], t=(m/10)+" cm · "+m+" mm", lx=500+Math.cos(an)*r, ly=500+Math.sin(an)*r; g.setLineDash([]); g.font=(hot?"600 ":"500 ")+(10.5*pu)+"px Inter,system-ui,sans-serif";
+      const tw=g.measureText(t).width; if(lx-tw/2<-EX+6*pu||lx+tw/2>1000+EX-6*pu||ly<8*pu||ly>1000-8*pu) continue;
+      g.lineWidth=3.5*pu; g.strokeStyle="rgba(255,255,255,.9)"; g.strokeText(t,lx,ly); g.fillStyle=hot?"rgba(70,50,40,.7)":"rgba(70,50,40,.5)"; g.fillText(t,lx,ly); }
+  }
+  g.restore();
+}
 /* ================= RENDER ================= */
 function render(g, size, tier, overlay, list=items, bgName=bg, zoom=1){
   const k = size/1000, ex = overlay?EX:0, W = size+2*ex*k;
@@ -2496,6 +2515,7 @@ function render(g, size, tier, overlay, list=items, bgName=bg, zoom=1){
   if(!(overlay&&bgName==="shadow")){ const bc=bgCanvas(bgName,Math.ceil(W)); g.drawImage(bc,0,-(bc.height-size)/2); }
   g.translate(ex*k,0);
   if(zoom!==1){ g.translate(size/2,size/2); g.scale(zoom,zoom); g.translate(-size/2,-size/2); }
+  if(overlay) drawRings(g,0);
   for(const it of ordered(list)){
     const im = getImg(it.sku,tier); if(!im._ok) continue;
     const s = itemSize(it)*k;
@@ -2513,6 +2533,7 @@ function render(g, size, tier, overlay, list=items, bgName=bg, zoom=1){
     g.drawImage(im,-s/2,-s/2,s,s);
     g.restore();
   }
+  if(overlay) drawRings(g,1);
   if(overlay && sel){
     const it = items.find(i=>i.uid===sel);
     if(it){
@@ -2536,11 +2557,11 @@ let raf=0; function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0
 /* ================= AUTO PROPORTIONS: wrap fits the bouquet ================= */
 function fitWrap(list=items){
   const w=list.find(i=>BYSKU[i.sku].layer_role==="wrap"); if(!w||w.manual) return;
-  const others=list.filter(i=>!["wrap","vessel"].includes(BYSKU[i.sku].layer_role));
+  const others=list.filter(i=>["focal","secondary"].includes(BYSKU[i.sku].layer_role));
   w.x=500; w.y=500;
   if(!others.length){ w.scale=.4; return; }
   let ext=0; for(const i of others) ext=Math.max(ext,Math.hypot(i.x-500,i.y-500)+itemSize(i)*FILL*0.3);
-  const target=ext*2*0.93, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
+  const target=ext*2*1.2, diam=BYSKU[w.sku].diameter_mm*PX_PER_MM;
   w.scale=Math.max(.2,Math.min(1.2,target/diam));
 }
 
@@ -2662,7 +2683,7 @@ const cur = ()=>items.find(i=>i.uid===sel);
 function addItem(sku, pos={}, label, noCommit){
   const inv = BYSKU[sku], base=(inv.layer_role==="wrap"||inv.layer_role==="vessel");
   if(base) items = items.filter(i=>BYSKU[i.sku].layer_role!==inv.layer_role);
-  const n=items.length, ang=n*2.399963, rad=Math.min(30+n*9,200);
+  const n=items.length, ang=n*2.399963, rad=Math.min(62*Math.sqrt(n),300);
   const it = Object.assign({uid:uidN++,sku,x:base?500:500+Math.cos(ang)*rad,y:base?500:500+Math.sin(ang)*rad,rot:Math.random()*6.283,scale:ROLE_SCALE[inv.layer_role]||1,flip:Math.random()<.5,z:uidN},pos);
   items.push(it); sel=it.uid; getImg(sku);
   if(!noCommit) commit(label||("Add "+inv.name));
@@ -2703,30 +2724,38 @@ addEventListener("keydown",e=>{
 
 /* ================= LAYOUT ENGINE (semi-automatic arranging) ================= */
 function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-const RINGS={foliage:[135,195,true],secondary:[85,140,false],focal:[0,70,false],filler:[110,185,true]};
-function placeOnRing(list,role,rand,startUid){
-  const [r0,r1,outward]=RINGS[role];
-  return list.map((it,i)=>{ const n=list.length,a=i/n*6.283+rand()*.6, r=role==="focal"&&n===1?0:r0+(r1-r0)*((i*.618)%1);
-    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=outward?a+Math.PI/2+(rand()-.5)*.6:rand()*6.283;
-    if(!it.manual){ const b=ROLE_SCALE[role]; it.scale=role==="focal"?(i===0?b*1.12:b*(.96+rand()*.1)):b*(.94+rand()*.12); }
-    return it; });
+/* dense dome layout: heads packed on a phyllotaxis spiral from real sizes, centre higher (bigger) than the rim,
+   greenery fringes the edge, filler pokes up between blooms */
+const DENS={focal:[6,10],secondary:[6,10],foliage:[4,7],filler:[3,5]};
+function densify(ids,role){ if(!ids.length) return ids; const [lo,hi]=DENS[role]; const t=Math.min(hi,Math.max(lo,ids.length*2)); if(ids.length>=t) return ids; const out=ids.slice(); let i=0; while(out.length<t) out.push(ids[i++%ids.length]); return out; }
+function layoutAll(list,rand){
+  const role=i=>BYSKU[i.sku].layer_role, mm=i=>BYSKU[i.sku].diameter_mm, by=r=>list.filter(i=>role(i)===r);
+  const heads=[...by("focal"),...by("secondary")], fol=by("foliage"), fil=by("filler");
+  heads.forEach(h=>h._k=mm(h)*(.55+.9*rand())); heads.sort((a,b)=>b._k-a._k); heads.forEach(h=>delete h._k);
+  const A=heads.reduce((s,h)=>s+Math.PI*(mm(h)/2)**2,0), D=2.2;
+  const R=heads.length>1?Math.sqrt(A/(Math.PI*D))*PX_PER_MM:(heads.length?mm(heads[0])*PX_PER_MM*.5:90);
+  let cum=0;
+  heads.forEach((h,i)=>{ const ar=Math.PI*(mm(h)/2)**2; cum+=ar/2;
+    const r=heads.length>1?Math.sqrt(cum/(Math.PI*D))*PX_PER_MM*(.96+rand()*.08):0, a=i*2.399963+rand()*.3; cum+=ar/2;
+    h.x=500+Math.cos(a)*r; h.y=500+Math.sin(a)*r; h.rot=rand()*6.283;
+    if(!h.manual) h.scale=(1.1-.28*(R?r/R:0))*(.96+rand()*.08); });
+  const ring=(L,r0,r1,out)=>L.forEach((it,i)=>{ const a=(i+rand()*.7)/L.length*6.283+rand()*.4, r=R*(r0+(r1-r0)*rand());
+    it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=out?a+Math.PI/2+(rand()-.5)*.7:rand()*6.283; if(!it.manual) it.scale=.94+rand()*.12; });
+  ring(fol,.78,1.05,true);
+  fol.forEach((it,i)=>{ if(fol.length>4&&i%3===2){ const a=rand()*6.283,r=R*(.45+rand()*.2); it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; } });
+  ring(fil,.45,.95,true);
+  list.filter(i=>["wrap","vessel"].includes(role(i))).forEach(i=>{i.x=500;i.y=500;});
 }
-function autoArrange(){
-  const rand=rng(Date.now()&0xffff);
-  for(const role of ["foliage","secondary","focal","filler"]){
-    const L=items.filter(i=>BYSKU[i.sku].layer_role===role); placeOnRing(L,role,rand);
-  }
-  items.filter(i=>["wrap","vessel"].includes(BYSKU[i.sku].layer_role)).forEach(i=>{i.x=500;i.y=500;});
-}
+function autoArrange(){ layoutAll(items,rng(Date.now()&0xffff)); }
 function buildPresetItems(name){
   const P=PRESETS[name], rand=rng(P.seed*7919), out=[]; let u=1;
   const mk=id=>{ const inv=BYID[id]; return inv?{uid:u++,sku:inv.sku,x:500,y:500,rot:0,scale:1,flip:rand()<.5,z:u}:null; };
   const w=mk(P.wrap); if(w) out.push(w);
-  for(const role of ["foliage","secondary","focal","filler"]) out.push(...placeOnRing(P[role].map(mk).filter(Boolean),role,rand));
-  fitWrap(out);
+  for(const role of ["foliage","secondary","focal","filler"]) out.push(...densify(P[role],role).map(mk).filter(Boolean));
+  layoutAll(out,rand); fitWrap(out);
   return out;
 }
-function presetPrice(name){ const P=PRESETS[name]; return [P.wrap,...P.foliage,...P.focal,...P.secondary,...P.filler].reduce((a,id)=>a+(BYID[id]?BYID[id].baseline_price_kes:0),0); }
+function presetPrice(name){ const P=PRESETS[name]; return [P.wrap,...densify(P.foliage,'foliage'),...densify(P.focal,'focal'),...densify(P.secondary,'secondary'),...densify(P.filler,'filler')].reduce((a,id)=>a+(BYID[id]?BYID[id].baseline_price_kes:0),0); }
 function applyPreset(name){
   items=buildPresetItems(name).map(i=>(i.uid=uidN++,i.z=uidN,i)); sel=null; commit("Use “"+name+"”"); toast("Loaded “"+name+"” — drag stems to make it yours");
 }
@@ -2874,7 +2903,7 @@ function renderHistory(){
 function renderBar(){
   $("#hUndo").disabled=hIdx<1; $("#hRedo").disabled=hIdx>=hist.length-1;
   const has=!!sel; ["bRotL","bRotR","bSmall","bBig","bFlip","bBack","bFwd","bDup","bDel"].forEach(i=>$("#"+i).disabled=!has);
-  $("#chip").textContent=items.length?items.length+(items.length===1?" stem":" stems")+" · ~"+fmt(items.reduce((a,i)=>a+BYSKU[i.sku].baseline_price_kes,0)):"Empty table"; $("#shareBtn").disabled=!items.length;
+  $("#chip").textContent=items.length?items.length+(items.length===1?" stem":" stems"):"Empty table"; $("#shareBtn").disabled=!items.length; { const d=Math.round(bouquetDiaMM()); $("#sizeTag").textContent=d?"Bouquet ≈ "+(d/10).toFixed(d%10?1:0)+" cm  ·  "+d+" mm across":""; }
   $("#bClear").disabled=!items.length; $("#bArrange").disabled=!items.length; $("#bPng").disabled=!items.length;
 }
 /* preset thumbnails */
@@ -3145,6 +3174,8 @@ const _cm=closeModal; closeModal=function(){ _cm(); if(lastFocus&&lastFocus.focu
   sl.addEventListener("change",()=>{ setShadow(+sl.value,true); });
   window.syncShadow=sync; sync(); })();
 
+(function(){ const c=$("#ringChk"); c.checked=ringsOn; c.addEventListener("change",()=>{ ringsOn=c.checked; try{localStorage.setItem("fibofleurs_rings",ringsOn?"1":"0");}catch(e){} draw(); }); })();
+
 /* the table fills the whole stage: wider than tall on wide screens */
 function sizeTable(){
   const box=$("#cvBox"), w=$("#canvasWrap").getBoundingClientRect(); let ex=0;
@@ -3232,6 +3263,7 @@ function buildRecipe(o,rec,budget){
   const L={f:expandIds(rec.f),s:expandIds(rec.s),g:expandIds(rec.g),l:expandIds(rec.l)};
   const ok=id=>BYID[id]&&BYID[id].active;
   for(const k in L) L[k]=L[k].filter(ok);
+  { const R={f:'focal',s:'secondary',g:'foliage',l:'filler'}; for(const k in L) L[k]=densify(L[k],R[k]); }
   const price=()=>[rec.w,...L.f,...L.s,...L.g,...L.l].reduce((a,id)=>a+(BYID[id]?BYID[id].baseline_price_kes:0),0);
   const min={f:2,s:1,g:1,l:0}; let fits=true;
   if(budget){ const order=["l","g","s","f"]; let guard=60;
@@ -3240,8 +3272,8 @@ function buildRecipe(o,rec,budget){
   const mk=id=>{ const inv=BYID[id]; return inv?{uid:u++,sku:inv.sku,x:500,y:500,rot:0,scale:1,flip:rand()<.5,z:u}:null; };
   const out=[]; const w=mk(rec.w); if(w) out.push(w);
   const map={g:"foliage",s:"secondary",f:"focal",l:"filler"};
-  for(const k of ["g","s","f","l"]) out.push(...placeOnRing(L[k].map(mk).filter(Boolean),map[k],rand));
-  fitWrap(out);
+  for(const k of ["g","s","f","l"]) out.push(...L[k].map(mk).filter(Boolean));
+  layoutAll(out,rand); fitWrap(out);
   return {items:out,price:price(),fits,n:out.length};
 }
 function rankRecipes(o){
