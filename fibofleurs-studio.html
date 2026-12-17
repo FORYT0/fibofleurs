@@ -92,8 +92,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 #cv{background:#222;border-radius:16px;box-shadow:var(--sh);touch-action:none;width:100%;height:100%;display:block;transition:box-shadow .15s}
 #cvBox.dropping #cv{box-shadow:0 0 0 3px var(--accent),var(--sh)}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;gap:6px;padding:20px;transition:opacity .2s}
-#empty .big{font-family:var(--f-display);font-size:44px;line-height:1.7;color:#b13f5a;text-transform:lowercase;white-space:nowrap}
-#empty .orn{font-size:40px;opacity:.9;margin-bottom:6px}
+#empty .big{font-family:var(--f-display);font-size:46px;line-height:1.25;color:#b13f5a;white-space:nowrap}
+#empty .orn{margin:2px 0 8px}
 #empty .ring{width:150px;height:150px;border:2px dashed;border-radius:50%;margin-bottom:12px;animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.05);opacity:.6}}
 #trash{position:absolute;right:12px;top:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;color:var(--muted);opacity:0;transition:.15s;pointer-events:none}
@@ -224,18 +224,16 @@ input.bad{border-color:#d44!important}
 
 #cvBox.bare #cv{background:transparent;box-shadow:none}
 #cvBox.bare.dropping #cv{box-shadow:0 0 0 3px var(--accent)}
-
-@font-face{font-family:"Peach Blossom";src:url(fonts/peach-blossom.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Peach Doodles";src:url(fonts/peach-blossom-doodles.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Joseline Kayle";src:url(fonts/joseline-kayle.woff2) format("woff2");font-display:swap}
-:root{--f-hand:"Peach Blossom","Segoe Script","Bradley Hand",cursive;--f-orn:"Peach Doodles";--f-display:"Joseline Kayle",Georgia,serif}
-.orn{font-family:var(--f-orn);color:#b13f5a;line-height:1;pointer-events:none;user-select:none}
+@font-face{font-family:"Caveat";font-weight:700;src:url(fonts/caveat.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(fonts/great-vibes.woff2) format("woff2");font-display:swap}
+:root{--f-hand:"Caveat","Segoe Script","Bradley Hand",cursive;--f-display:"Great Vibes",Georgia,serif}
+.orn{display:block;width:84px;height:24px;color:#b13f5a;pointer-events:none}
 #hints{position:fixed;inset:0;pointer-events:none;z-index:12}
 .hint{position:fixed;display:flex;align-items:center;gap:2px;animation:hfade .35s var(--ease)}
 .hint.s-left{flex-direction:row-reverse}
 .hint.s-below,.hint.s-above{flex-direction:column;gap:0}
 .hint.s-above{flex-direction:column-reverse}
-.hint .lb{position:relative;font-family:var(--f-hand);font-weight:400;font-size:30px;line-height:1.05;color:#b13f5a;text-align:center;max-width:260px;pointer-events:auto;
+.hint .lb{position:relative;font-family:var(--f-hand);font-weight:700;font-size:23px;line-height:1.05;color:#b13f5a;text-align:center;max-width:260px;pointer-events:auto;
   -webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.28);padding-right:14px}
 .hint .hx{position:absolute;right:-2px;top:-6px;width:18px;height:18px;border:0;background:transparent;color:#8a8a8a;font-size:14px;line-height:1;padding:0;-webkit-text-stroke:0;text-shadow:none;border-radius:50%}
 .hint .hx:hover{color:#b13f5a}
@@ -375,7 +373,7 @@ table.orders td.r,table.orders th.r{text-align:right}
     <div id="canvasWrap">
       <div id="cvBox">
         <canvas id="cv" width="1000" height="1000" tabindex="0" role="img" aria-label="Bouquet design table. Select a stem, then use arrow keys to move it."></canvas>
-        <div id="empty"><div class="ring"></div><div class="big">Start your bouquet</div><div class="orn" aria-hidden="true">g</div><div>Add a stem, pick a suggested bouquet, or ask Fibo.</div></div>
+        <div id="empty"><div class="ring"></div><div class="big">Start your bouquet</div><svg class="orn" viewBox="0 0 84 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h76"/><path d="M30 12c-3-6-8-7-11-6 1 4 5 7 11 6zM54 12c3-6 8-7 11-6-1 4-5 7-11 6zM30 12c-3 6-8 7-11 6 1-4 5-7 11-6zM54 12c3 6 8 7 11 6-1-4-5-7-11-6z"/><circle cx="42" cy="12" r="2.4" fill="currentColor"/></svg><div>Add a stem, pick a suggested bouquet, or ask Fibo.</div></div>
         <div id="trash">Drop here to remove</div>
         <div id="ftool" role="toolbar" aria-label="Selected stem controls" hidden>
           <button class="ib" id="bRotL" data-i="rotl" data-tip="Rotate left  [" aria-label="Rotate left"></button>
