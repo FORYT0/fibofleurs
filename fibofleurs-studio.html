@@ -2683,7 +2683,7 @@ const cur = ()=>items.find(i=>i.uid===sel);
 function addItem(sku, pos={}, label, noCommit){
   const inv = BYSKU[sku], base=(inv.layer_role==="wrap"||inv.layer_role==="vessel");
   if(base) items = items.filter(i=>BYSKU[i.sku].layer_role!==inv.layer_role);
-  const n=items.length, ang=n*2.399963, rad=Math.min(62*Math.sqrt(n),300);
+  const n=items.length, ang=n*2.399963, hn=items.filter(i=>['focal','secondary'].includes(BYSKU[i.sku].layer_role)).length+1, isHead=['focal','secondary'].includes(inv.layer_role), rad=Math.max(0,headDiaMM(hn,inv.diameter_mm)/2-inv.diameter_mm*.45)*PX_PER_MM*(isHead?Math.sqrt(Math.random()*.9+.1):.95);
   const it = Object.assign({uid:uidN++,sku,x:base?500:500+Math.cos(ang)*rad,y:base?500:500+Math.sin(ang)*rad,rot:Math.random()*6.283,scale:ROLE_SCALE[inv.layer_role]||1,flip:Math.random()<.5,z:uidN},pos);
   items.push(it); sel=it.uid; getImg(sku);
   if(!noCommit) commit(label||("Add "+inv.name));
@@ -2728,22 +2728,26 @@ function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=M
    greenery fringes the edge, filler pokes up between blooms */
 const DENS={focal:[6,10],secondary:[6,10],foliage:[4,7],filler:[3,5]};
 function densify(ids,role){ if(!ids.length) return ids; const [lo,hi]=DENS[role]; const t=Math.min(hi,Math.max(lo,ids.length*2)); if(ids.length>=t) return ids; const out=ids.slice(); let i=0; while(out.length<t) out.push(ids[i++%ids.length]); return out; }
+function headDiaMM(n,maxMM){ return n<=1?maxMM:(8+4*Math.sqrt(n))*10; }   /* real hand-tied bouquets: ~22cm at 12 heads, ~26cm at 20, ~31cm at 34 */
 function layoutAll(list,rand){
   const role=i=>BYSKU[i.sku].layer_role, mm=i=>BYSKU[i.sku].diameter_mm, by=r=>list.filter(i=>role(i)===r);
   const heads=[...by("focal"),...by("secondary")], fol=by("foliage"), fil=by("filler");
   heads.forEach(h=>h._k=mm(h)*(.55+.9*rand())); heads.sort((a,b)=>b._k-a._k); heads.forEach(h=>delete h._k);
-  const A=heads.reduce((s,h)=>s+Math.PI*(mm(h)/2)**2,0), D=2.2;
-  const R=heads.length>1?Math.sqrt(A/(Math.PI*D))*PX_PER_MM:(heads.length?mm(heads[0])*PX_PER_MM*.5:90);
-  let cum=0;
+  const n=heads.length, maxMM=Math.max(0,...heads.map(mm)), avg=n?heads.reduce((s,h)=>s+mm(h),0)/n:60;
+  const Rtot=headDiaMM(n,maxMM)/2*PX_PER_MM, Rc=n>1?Math.max(Rtot-avg/2*PX_PER_MM*.9,avg/2*PX_PER_MM*.8):0;
+  const A=heads.reduce((s,h)=>s+Math.PI*(mm(h)/2)**2,0); let cum=0;
   heads.forEach((h,i)=>{ const ar=Math.PI*(mm(h)/2)**2; cum+=ar/2;
-    const r=heads.length>1?Math.sqrt(cum/(Math.PI*D))*PX_PER_MM*(.96+rand()*.08):0, a=i*2.399963+rand()*.3; cum+=ar/2;
+    const r=n>1?Rc*Math.sqrt(cum/A)*(.97+rand()*.06):0, a=i*2.399963+rand()*.3; cum+=ar/2; h._r=r;
     h.x=500+Math.cos(a)*r; h.y=500+Math.sin(a)*r; h.rot=rand()*6.283;
-    if(!h.manual) h.scale=(1.1-.28*(R?r/R:0))*(.96+rand()*.08); });
-  const ring=(L,r0,r1,out)=>L.forEach((it,i)=>{ const a=(i+rand()*.7)/L.length*6.283+rand()*.4, r=R*(r0+(r1-r0)*rand());
+    if(!h.manual) h.scale=(1.1-.26*(Rc?r/Rc:0))*(.97+rand()*.06); });
+  /* centre blooms sit on top: nearer the middle = drawn later */
+  { const zs=heads.map(h=>h.z).sort((x,y)=>x-y); heads.slice().sort((x,y)=>y._r-x._r).forEach((h,i)=>{ h.z=zs[i]; delete h._r; }); }
+  const edge=(L,reach,out)=>L.forEach((it,i)=>{ const a=(i+rand()*.7)/L.length*6.283+rand()*.4,
+      r=Math.max(.3*Rtot, Rtot+(reach+(rand()-.5)*14)*PX_PER_MM-mm(it)/2*.85*PX_PER_MM);
     it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; it.rot=out?a+Math.PI/2+(rand()-.5)*.7:rand()*6.283; if(!it.manual) it.scale=.94+rand()*.12; });
-  ring(fol,.78,1.05,true);
-  fol.forEach((it,i)=>{ if(fol.length>4&&i%3===2){ const a=rand()*6.283,r=R*(.45+rand()*.2); it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; } });
-  ring(fil,.45,.95,true);
+  edge(fol,22,true);
+  fol.forEach((it,i)=>{ if(fol.length>4&&i%3===2){ const a=rand()*6.283,r=Rtot*(.4+rand()*.2); it.x=500+Math.cos(a)*r; it.y=500+Math.sin(a)*r; } });
+  edge(fil,10,true);
   list.filter(i=>["wrap","vessel"].includes(role(i))).forEach(i=>{i.x=500;i.y=500;});
 }
 function autoArrange(){ layoutAll(items,rng(Date.now()&0xffff)); }
